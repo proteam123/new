@@ -266,7 +266,10 @@ export default function Contact() {
             </div>
 
             {/* Resume Section with BOTH View & Download buttons */}
-            <div className="bg-card/90 backdrop-blur-md border border-border/80 rounded-2xl p-6 shadow-xl space-y-4">
+            <div
+              id="resume-cv"
+              className="bg-card/90 backdrop-blur-md border border-border/80 rounded-2xl p-6 shadow-xl space-y-4"
+            >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <FileText className="w-5 h-5 text-accent" />

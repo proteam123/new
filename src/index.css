@@ -174,3 +174,24 @@
     }
   }
 }
+
+@keyframes portfolioVoicePulse {
+  0%, 100% {
+    outline: 3px solid rgba(34, 211, 238, 0.9);
+    outline-offset: -3px;
+    box-shadow: inset 0 0 36px rgba(34, 211, 238, 0.22), 0 0 28px rgba(34, 211, 238, 0.45);
+  }
+  50% {
+    outline: 4px solid rgba(56, 189, 248, 1);
+    outline-offset: -4px;
+    box-shadow: inset 0 0 54px rgba(34, 211, 238, 0.34), 0 0 42px rgba(34, 211, 238, 0.72);
+  }
+}
+
+.portfolio-voice-highlight {
+  position: relative;
+  border-radius: 1rem;
+  animation: portfolioVoicePulse 1.1s ease-in-out infinite;
+  transition: box-shadow 0.3s ease;
+  scroll-margin-top: 5rem;
+}

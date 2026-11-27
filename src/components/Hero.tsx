@@ -1,6 +1,10 @@
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Github, Linkedin, Mail, Eye, Download } from "lucide-react";
+import { Github, Linkedin, Mail, Eye, Download, Mic, MicOff, Loader2, Volume2, HelpCircle } from "lucide-react";
+import { toast } from "sonner";
 import AnimatedGlobe from "./AnimatedGlobe";
+import { useGeminiVoiceAgent } from "@/hooks/useGeminiVoiceAgent";
+import { PREPARED_PORTFOLIO_QUESTIONS } from "@/lib/portfolioAgentPrompt";
 
 const techStack = [
   { name: "Python", icon: "🐍" },
@@ -12,8 +16,38 @@ const techStack = [
 ];
 
 export default function Hero() {
+  const { agentState, audioLevel, errorMessage, statusNotice, toggleSession, askQuestion } =
+    useGeminiVoiceAgent();
+  const [showQuestions, setShowQuestions] = useState(false);
+
+  useEffect(() => {
+    if (errorMessage) {
+      toast.error(errorMessage);
+    }
+  }, [errorMessage]);
+
+  useEffect(() => {
+    if (statusNotice) {
+      toast.info(statusNotice);
+    }
+  }, [statusNotice]);
+
+  const voiceLabel =
+    agentState === "connecting"
+      ? "Connecting..."
+      : agentState === "listening"
+        ? "Listening — Ask about Mishal"
+        : agentState === "speaking"
+          ? "Speaking..."
+          : agentState === "error"
+            ? "Retry Voice Agent"
+            : "Talk to Portfolio AI";
+
+  const isSessionActive =
+    agentState === "connecting" || agentState === "listening" || agentState === "speaking";
+
   return (
-    <section className="relative pt-20 pb-4 md:pt-28 md:pb-4 overflow-hidden">
+    <section id="hero" className="relative pt-20 pb-4 md:pt-28 md:pb-4 overflow-hidden">
       {/* Animated background grid */}
       <div className="absolute inset-0 opacity-10">
         <div
@@ -124,7 +158,63 @@ export default function Hero() {
               style={{ animation: "slideInRight 0.8s ease-out 0.2s both" }}
             >
               <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,hsl(var(--accent)/0.12),transparent_62%)]" />
-              <AnimatedGlobe />
+              <AnimatedGlobe agentState={agentState} audioLevel={audioLevel} />
+              <div className="pointer-events-none absolute inset-x-0 bottom-4 flex flex-col items-center gap-2 px-4">
+                {showQuestions && (
+                  <div className="pointer-events-auto w-full max-w-xs rounded-xl border border-cyan-400/30 bg-background/95 p-2 shadow-xl backdrop-blur-md">
+                    <p className="px-2 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-cyan-400">
+                      Ask about Mishal
+                    </p>
+                    <div className="flex flex-col gap-1">
+                      {PREPARED_PORTFOLIO_QUESTIONS.map((question) => (
+                        <button
+                          key={question}
+                          type="button"
+                          onClick={() => {
+                            setShowQuestions(false);
+                            askQuestion(question);
+                          }}
+                          className="rounded-lg px-2.5 py-1.5 text-left text-xs text-foreground transition-colors hover:bg-cyan-500/15 hover:text-cyan-300"
+                        >
+                          {question}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div className="pointer-events-auto flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={toggleSession}
+                    disabled={agentState === "connecting"}
+                    aria-label={isSessionActive ? "Stop Gemini voice agent" : "Start Gemini voice agent"}
+                    className="inline-flex items-center gap-2.5 rounded-full border border-cyan-400/40 bg-background/85 px-4 py-2 text-xs font-medium text-foreground shadow-lg backdrop-blur-md transition-all duration-200 hover:border-cyan-400 hover:bg-background disabled:opacity-70"
+                  >
+                    {agentState === "connecting" ? (
+                      <Loader2 className="h-4 w-4 animate-spin text-cyan-400" />
+                    ) : agentState === "speaking" ? (
+                      <Volume2 className="h-4 w-4 animate-pulse text-cyan-400" />
+                    ) : isSessionActive ? (
+                      <MicOff className="h-4 w-4 text-rose-400" />
+                    ) : (
+                      <Mic className="h-4 w-4 text-cyan-400" />
+                    )}
+                    <span>{voiceLabel}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setShowQuestions((prev) => !prev)}
+                    aria-label="Show prepared portfolio questions"
+                    aria-expanded={showQuestions}
+                    title="Prepared questions about Mishal"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-cyan-400/40 bg-background/85 text-cyan-400 shadow-lg backdrop-blur-md transition-all duration-200 hover:border-cyan-400 hover:bg-background"
+                  >
+                    <HelpCircle className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
             </div>
 
             {/* Tech stack queue */}

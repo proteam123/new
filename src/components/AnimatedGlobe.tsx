@@ -1,4 +1,10 @@
 import { useEffect, useRef, useState } from "react";
+import type { VoiceAgentState } from "@/hooks/useGeminiVoiceAgent";
+
+type AnimatedGlobeProps = {
+  agentState?: VoiceAgentState;
+  audioLevel?: number;
+};
 
 type Point3D = {
   x: number;
@@ -36,9 +42,22 @@ function rotatePoint(point: Point3D, rotationX: number, rotationY: number): Poin
   return { x: x1, y: y1, z: z2 };
 }
 
-export default function AnimatedGlobe() {
+export default function AnimatedGlobe({
+  agentState = "idle",
+  audioLevel = 0,
+}: AnimatedGlobeProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const agentStateRef = useRef<VoiceAgentState>(agentState);
+  const audioLevelRef = useRef(audioLevel);
+
+  useEffect(() => {
+    agentStateRef.current = agentState;
+  }, [agentState]);
+
+  useEffect(() => {
+    audioLevelRef.current = audioLevel;
+  }, [audioLevel]);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -155,7 +174,7 @@ export default function AnimatedGlobe() {
     canvas.addEventListener("wheel", handleWheel, { passive: false });
     resize();
 
-    const projectCoordinate = (longitude: number, latitude: number) => {
+    const projectCoordinate = (longitude: number, latitude: number, scale = 1) => {
       const lat = latitude * Math.PI / 180;
       const lon = longitude * Math.PI / 180;
       const point = rotatePoint(
@@ -168,21 +187,27 @@ export default function AnimatedGlobe() {
         rotationY,
       );
 
+      const projectionRadius = Math.min(width, height) * 0.34 * zoom * scale;
       return {
-        x: width / 2 + point.x * (Math.min(width, height) * 0.34 * zoom),
-        y: height / 2 - point.y * (Math.min(width, height) * 0.34 * zoom),
+        x: width / 2 + point.x * projectionRadius,
+        y: height / 2 - point.y * projectionRadius,
         z: point.z,
       };
     };
 
-    const drawRing = (ring: number[][], fill: boolean) => {
+    const drawRing = (
+      ring: number[][],
+      fill: boolean,
+      options?: { scale?: number; fillStyle?: string; strokeStyle?: string; lineWidth?: number },
+    ) => {
       context.beginPath();
       let started = false;
       let previousLongitude = 0;
+      const scale = options?.scale ?? 1;
 
       ring.forEach((coordinate, index) => {
         const [longitude, latitude] = coordinate;
-        const projected = projectCoordinate(longitude, latitude);
+        const projected = projectCoordinate(longitude, latitude, scale);
 
         if (
           projected.z < -0.03 ||
@@ -204,17 +229,44 @@ export default function AnimatedGlobe() {
 
       if (fill) {
         context.closePath();
-        context.fillStyle = "rgba(253, 253, 255, 0.72)";
+        context.fillStyle = options?.fillStyle ?? "rgba(253, 253, 255, 0.72)";
         context.fill();
       } else {
-        context.strokeStyle = "rgba(0, 0, 0, 0.92)";
-        context.lineWidth = 0.72;
+        context.strokeStyle = options?.strokeStyle ?? "rgba(0, 0, 0, 0.92)";
+        context.lineWidth = options?.lineWidth ?? 0.72;
         context.stroke();
       }
     };
 
-    const drawCountries = () => {
+    const drawCountries = (isListening: boolean, energy: number) => {
       if (!countryData) return;
+
+      const liftedScale = isListening ? 1.12 + energy * 0.055 : 1;
+      const redGlowScale = 1.035 + energy * 0.02;
+
+      if (isListening) {
+        context.save();
+        context.shadowColor = "rgba(239, 68, 68, 0.95)";
+        context.shadowBlur = 18 + energy * 16;
+
+        for (const feature of countryData.features) {
+          const polygons =
+            feature.geometry.type === "Polygon"
+              ? [feature.geometry.coordinates as GeoJsonPolygon]
+              : (feature.geometry.coordinates as GeoJsonMultiPolygon);
+
+          for (const polygon of polygons) {
+            if (polygon[0]) {
+              drawRing(polygon[0], true, {
+                scale: redGlowScale,
+                fillStyle: `rgba(239, 68, 68, ${0.42 + energy * 0.25})`,
+              });
+            }
+          }
+        }
+
+        context.restore();
+      }
 
       for (const feature of countryData.features) {
         const polygons =
@@ -223,9 +275,20 @@ export default function AnimatedGlobe() {
             : (feature.geometry.coordinates as GeoJsonMultiPolygon);
 
         for (const polygon of polygons) {
-          if (polygon[0]) drawRing(polygon[0], true);
+          if (polygon[0]) {
+            drawRing(polygon[0], true, {
+              scale: liftedScale,
+              fillStyle: isListening
+                ? "rgba(248, 250, 255, 0.9)"
+                : "rgba(253, 253, 255, 0.72)",
+            });
+          }
           for (let index = 1; index < polygon.length; index += 1) {
-            drawRing(polygon[index], false);
+            drawRing(polygon[index], false, {
+              scale: liftedScale,
+              strokeStyle: isListening ? "rgba(15, 23, 42, 0.9)" : "rgba(0, 0, 0, 0.92)",
+              lineWidth: isListening ? 0.85 : 0.72,
+            });
           }
         }
       }
@@ -237,13 +300,34 @@ export default function AnimatedGlobe() {
             : (feature.geometry.coordinates as GeoJsonMultiPolygon);
 
         for (const polygon of polygons) {
-          if (polygon[0]) drawRing(polygon[0], false);
+          if (polygon[0]) {
+            drawRing(polygon[0], false, {
+              scale: liftedScale,
+              strokeStyle: isListening ? "rgba(15, 23, 42, 0.9)" : "rgba(0, 0, 0, 0.92)",
+              lineWidth: isListening ? 0.9 : 0.72,
+            });
+          }
         }
       }
     };
 
     const draw = (time: number) => {
       context.clearRect(0, 0, width, height);
+
+      const currentAgentState = agentStateRef.current;
+      const energy = audioLevelRef.current;
+      const isActiveVoice =
+        currentAgentState === "listening" ||
+        currentAgentState === "speaking" ||
+        currentAgentState === "connecting";
+      const voiceBoost =
+        currentAgentState === "speaking"
+          ? 0.25 + energy * 0.65
+          : currentAgentState === "listening"
+            ? 0.14 + energy * 0.45
+            : currentAgentState === "connecting"
+              ? 0.18
+              : 0;
 
       const centerX = width / 2;
       const centerY = height / 2;
@@ -255,14 +339,14 @@ export default function AnimatedGlobe() {
         radius * 0.15,
         centerX,
         centerY,
-        radius * 1.55,
+        radius * (1.55 + voiceBoost * 0.22),
       );
-      backgroundGradient.addColorStop(0, "rgba(34, 211, 238, 0.12)");
-      backgroundGradient.addColorStop(0.48, "rgba(34, 211, 238, 0.035)");
+      backgroundGradient.addColorStop(0, `rgba(34, 211, 238, ${0.12 + voiceBoost * 0.2})`);
+      backgroundGradient.addColorStop(0.48, `rgba(34, 211, 238, ${0.035 + voiceBoost * 0.08})`);
       backgroundGradient.addColorStop(1, "rgba(34, 211, 238, 0)");
       context.fillStyle = backgroundGradient;
       context.beginPath();
-      context.arc(centerX, centerY, radius * 1.55, 0, Math.PI * 2);
+      context.arc(centerX, centerY, radius * (1.55 + voiceBoost * 0.22), 0, Math.PI * 2);
       context.fill();
 
       for (const star of stars) {
@@ -279,7 +363,7 @@ export default function AnimatedGlobe() {
           velocityX *= 0.94;
         }
         if (!dragging && Math.abs(velocityY) < 0.001) {
-          rotationY += 0.0018;
+          rotationY += currentAgentState === "speaking" ? 0.0042 : 0.0018;
         }
         rotationY += velocityY;
         rotationX = Math.max(-1.2, Math.min(1.2, rotationX + velocityX));
@@ -371,7 +455,9 @@ export default function AnimatedGlobe() {
         context.stroke();
       }
 
-      drawCountries();
+      if (currentAgentState !== "listening") {
+        drawCountries(false, energy);
+      }
 
       for (const point of globePoints) {
         const rotated = rotatePoint(point, rotationX, rotationY);
@@ -388,20 +474,42 @@ export default function AnimatedGlobe() {
 
       context.restore();
 
+      if (currentAgentState === "listening") {
+        const redRim = context.createRadialGradient(
+          centerX,
+          centerY,
+          radius * 0.94,
+          centerX,
+          centerY,
+          radius * 1.15,
+        );
+        redRim.addColorStop(0, "rgba(239, 68, 68, 0)");
+        redRim.addColorStop(0.55, `rgba(239, 68, 68, ${0.28 + energy * 0.22})`);
+        redRim.addColorStop(1, "rgba(239, 68, 68, 0)");
+        context.fillStyle = redRim;
+        context.beginPath();
+        context.arc(centerX, centerY, radius * 1.15, 0, Math.PI * 2);
+        context.fill();
+
+        drawCountries(true, energy);
+      }
+
       context.beginPath();
       context.arc(centerX, centerY, radius, 0, Math.PI * 2);
       context.save();
-      context.shadowColor = "rgba(37, 99, 235, 0.95)";
-      context.shadowBlur = 26;
-      context.strokeStyle = "rgba(103, 232, 249, 0.72)";
-      context.lineWidth = 1.2;
+      context.shadowColor = isActiveVoice ? "rgba(34, 211, 238, 0.98)" : "rgba(37, 99, 235, 0.95)";
+      context.shadowBlur = 26 + voiceBoost * 24;
+      context.strokeStyle = isActiveVoice
+        ? `rgba(103, 232, 249, ${0.75 + voiceBoost * 0.25})`
+        : "rgba(103, 232, 249, 0.72)";
+      context.lineWidth = 1.2 + voiceBoost * 1.4;
       context.stroke();
       context.restore();
 
       context.beginPath();
-      context.arc(centerX, centerY, radius + 11, 0.2, Math.PI * 1.72);
-      context.strokeStyle = "rgba(34, 211, 238, 0.22)";
-      context.lineWidth = 1;
+      context.arc(centerX, centerY, radius + 11 + voiceBoost * 10, 0.2, Math.PI * 1.72);
+      context.strokeStyle = `rgba(34, 211, 238, ${0.22 + voiceBoost * 0.35})`;
+      context.lineWidth = 1 + voiceBoost * 0.8;
       context.stroke();
 
       context.beginPath();

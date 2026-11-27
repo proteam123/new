@@ -156,7 +156,7 @@ export default function Skills() {
           <h3 className="text-2xl font-bold text-foreground" style={{ animation: "slideUp 0.8s ease-out 0.2s both" }}>Education & Certifications</h3>
 
           {/* Education */}
-          <div className="space-y-4" style={{ animation: "slideUp 0.8s ease-out 0.3s both" }}>
+          <div id="education" className="space-y-4" style={{ animation: "slideUp 0.8s ease-out 0.3s both" }}>
             <h4 className="text-lg font-semibold text-foreground">Education</h4>
             <div className="p-4 rounded-lg bg-card border border-border hover:border-accent/30 hover:shadow-lg hover:shadow-accent/10 transition-all duration-300">
               <p className="font-semibold text-foreground">B.Tech in Artificial Intelligence and Data Science</p>
@@ -166,7 +166,7 @@ export default function Skills() {
           </div>
 
           {/* Certifications */}
-          <div className="space-y-4" style={{ animation: "slideUp 0.8s ease-out 0.4s both" }}>
+          <div id="certifications" className="space-y-4" style={{ animation: "slideUp 0.8s ease-out 0.4s both" }}>
             <h4 className="text-lg font-semibold text-foreground">Certifications & Courses</h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {[
