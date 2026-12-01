@@ -133,84 +133,86 @@ export default function Projects() {
       <div className="container relative z-10 space-y-12">
         {/* Section Header */}
         <motion.div
-          initial={{ opacity: 0, y: 18 }}
+          initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.5 }}
+          transition={{ duration: 0.45 }}
           className="space-y-3"
         >
-          <span className="inline-block text-xs font-semibold uppercase tracking-widest text-accent">
-            Selected Work &amp; Latest GitHub Repositories
+          <span className="inline-block text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
+            Selected Work · GitHub
           </span>
-          <h2 className="text-3xl md:text-4xl font-bold text-foreground">Featured Projects</h2>
-          <p className="text-base md:text-lg text-muted-foreground max-w-2xl">
-            AI agents, RAG architectures, computer vision systems, and full-stack applications built and published on GitHub.
+          <h2 className="text-3xl md:text-4xl font-bold tracking-[-0.03em] text-foreground">
+            Featured Projects
+          </h2>
+          <p className="text-base text-muted-foreground max-w-2xl">
+            AI agents, RAG architectures, computer vision systems, and full-stack applications.
           </p>
         </motion.div>
 
         {/* Projects Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {projects.map((project, index) => (
             <motion.div
               key={project.id}
-              initial={{ opacity: 0, y: 24 }}
+              initial={{ opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.12 }}
-              transition={{ duration: 0.45, delay: Math.min(index * 0.06, 0.3) }}
-              className="group flex flex-col rounded-2xl overflow-hidden bg-card/65 backdrop-blur-md border border-border/70 hover:border-cyan-400/50 transition-all duration-300 hover:shadow-2xl hover:shadow-cyan-500/10 hover:-translate-y-1.5"
+              transition={{ duration: 0.4, delay: Math.min(index * 0.05, 0.25) }}
+              className="group flex flex-col rounded-xl overflow-hidden bg-card/80 backdrop-blur-sm border border-border hover:border-foreground/25 transition-colors duration-200"
             >
               {/* Project Visual Header */}
               {project.image ? (
-                <div className="relative h-48 overflow-hidden bg-muted">
+                <div className="relative h-48 overflow-hidden border-b border-border bg-muted">
                   <img
                     src={project.image}
                     alt={project.title}
-                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                    className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-card to-transparent opacity-60" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-card/80 via-transparent to-transparent" />
                 </div>
               ) : (
-                <div className="relative h-28 overflow-hidden border-b border-border/50 bg-gradient-to-br from-cyan-500/15 via-sky-500/10 to-indigo-500/15 px-6 flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-cyan-400/30 bg-background/60 text-cyan-400 shadow-inner">
-                      <FolderGit2 className="h-5 w-5" />
-                    </div>
-                    <span className="font-mono text-xs text-cyan-300/90">
+                <div className="border-b border-border bg-secondary/35 px-6 py-4 flex items-center justify-between">
+                  <div className="flex items-center gap-2.5 text-muted-foreground">
+                    <FolderGit2 className="h-4 w-4 text-foreground/80" />
+                    <span className="font-mono text-xs tracking-tight">
                       proteam123/{project.repoUrl.split("/").pop()}
                     </span>
                   </div>
-                  <span className="rounded-full border border-cyan-400/30 bg-background/60 px-2.5 py-1 text-[11px] font-medium text-cyan-300">
-                    GitHub
+                  <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
+                    {project.period}
                   </span>
                 </div>
               )}
 
               {/* Project Content */}
-              <div className="flex flex-1 flex-col justify-between p-6 space-y-4">
-                <div className="space-y-4">
-                  <div className="space-y-2">
-                    <div className="flex items-start justify-between">
-                      <div className="space-y-1 flex-1">
-                        <h3 className="text-xl font-bold text-foreground group-hover:text-accent transition-colors duration-300">
-                          {project.title}
-                        </h3>
-                        <p className="text-sm text-accent">{project.subtitle}</p>
-                      </div>
-                      <span className="text-xs text-muted-foreground whitespace-nowrap ml-4">
-                        {project.period}
-                      </span>
+              <div className="flex flex-1 flex-col justify-between p-6 space-y-5">
+                <div className="space-y-3.5">
+                  <div className="space-y-1.5">
+                    <div className="flex items-start justify-between gap-4">
+                      <h3 className="text-lg font-semibold tracking-tight text-foreground">
+                        {project.title}
+                      </h3>
+                      {project.image && (
+                        <span className="font-mono text-[11px] tabular-nums text-muted-foreground whitespace-nowrap pt-1">
+                          {project.period}
+                        </span>
+                      )}
                     </div>
-                    <p className="text-sm text-muted-foreground leading-relaxed">
-                      {project.description}
+                    <p className="text-xs font-medium text-muted-foreground">
+                      {project.subtitle}
                     </p>
                   </div>
+                  <p className="text-sm text-muted-foreground/90 leading-relaxed">
+                    {project.description}
+                  </p>
 
                   {/* Tags */}
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap gap-1.5 pt-1">
                     {project.tags.map((tag) => (
                       <span
                         key={tag}
-                        className="px-3 py-1 text-xs rounded-full bg-accent/10 text-accent font-medium hover:bg-accent/20 transition-colors duration-200"
+                        className="rounded-md border border-border/80 bg-secondary/50 px-2.5 py-0.5 font-mono text-[11px] text-secondary-foreground"
                       >
                         {tag}
                       </span>
@@ -219,15 +221,15 @@ export default function Projects() {
                 </div>
 
                 {/* Action Buttons */}
-                <div className="flex flex-wrap gap-3 pt-4">
+                <div className="flex flex-wrap gap-2.5 pt-2">
                   {project.demoUrl && (
                     <Button
                       size="sm"
-                      className="flex-1 min-w-[120px] gap-2 bg-accent hover:bg-accent/90 text-accent-foreground transition-all duration-300 active:scale-95"
+                      className="flex-1 min-w-[120px] h-8 gap-1.5 text-xs font-medium"
                       asChild
                     >
                       <a href={project.demoUrl} target="_blank" rel="noopener noreferrer">
-                        <ExternalLink className="w-4 h-4" />
+                        <ExternalLink className="w-3.5 h-3.5" />
                         {project.audioUrl ? "Demo Video" : "Live Demo"}
                       </a>
                     </Button>
@@ -236,11 +238,12 @@ export default function Projects() {
                   {project.audioUrl && (
                     <Button
                       size="sm"
-                      className="flex-1 min-w-[120px] gap-2 bg-accent hover:bg-accent/90 text-accent-foreground transition-all duration-300 active:scale-95"
+                      variant="secondary"
+                      className="flex-1 min-w-[120px] h-8 gap-1.5 text-xs font-medium"
                       asChild
                     >
                       <a href={project.audioUrl} target="_blank" rel="noopener noreferrer">
-                        <ExternalLink className="w-4 h-4" />
+                        <ExternalLink className="w-3.5 h-3.5" />
                         Demo Audio
                       </a>
                     </Button>
@@ -248,13 +251,13 @@ export default function Projects() {
 
                   <Button
                     size="sm"
-                    variant={project.demoUrl ? "outline" : "default"}
-                    className="flex-1 min-w-[120px] gap-2 transition-all duration-300 hover:border-accent hover:shadow-lg hover:shadow-accent/20 active:scale-95"
+                    variant="outline"
+                    className="flex-1 min-w-[120px] h-8 gap-1.5 border-border bg-transparent text-xs font-medium hover:bg-secondary"
                     asChild
                   >
                     <a href={project.repoUrl} target="_blank" rel="noopener noreferrer">
-                      <Github className="w-4 h-4" />
-                      Repository
+                      <Github className="w-3.5 h-3.5" />
+                      Source
                     </a>
                   </Button>
                 </div>

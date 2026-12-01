@@ -1,19 +1,19 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { Github, Linkedin, Mail, Eye, Download, Mic, MicOff, Loader2, Volume2, HelpCircle, Sparkles } from "lucide-react";
+import { Github, Linkedin, Mail, Eye, Download, Mic, MicOff, Loader2, Volume2, HelpCircle } from "lucide-react";
 import { toast } from "sonner";
 import AnimatedGlobe from "./AnimatedGlobe";
 import { useGeminiVoiceAgent } from "@/hooks/useGeminiVoiceAgent";
 import { PREPARED_PORTFOLIO_QUESTIONS } from "@/lib/portfolioAgentPrompt";
 
 const techStack = [
-  { name: "Python", icon: "🐍" },
-  { name: "JavaScript", icon: "⚡" },
-  { name: "React", icon: "⚛️" },
-  { name: "FastAPI", icon: "🚀" },
-  { name: "AI/ML", icon: "🤖" },
-  { name: "Computer Vision", icon: "👁️" },
+  "Python",
+  "TypeScript",
+  "React",
+  "FastAPI",
+  "Computer Vision",
+  "RAG & LLMs",
 ];
 
 export default function Hero() {
@@ -48,43 +48,33 @@ export default function Hero() {
     agentState === "connecting" || agentState === "listening" || agentState === "speaking";
 
   return (
-    <section id="hero" className="relative pt-14 pb-12 md:pt-20 md:pb-16 overflow-hidden">
-      {/* Radial gradient overlay */}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-cyan-500/8 via-transparent to-indigo-500/5" />
-
+    <section id="hero" className="relative pt-14 pb-16 md:pt-24 md:pb-24 overflow-hidden">
       {/* Content */}
-      <div className="container relative z-10 py-6">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+      <div className="container relative z-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
           {/* Left: Name and intro */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: "easeOut" }}
-            className="space-y-7"
+            transition={{ duration: 0.55, ease: "easeOut" }}
+            className="lg:col-span-6 space-y-8"
           >
-            <div className="inline-flex items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3.5 py-1.5 text-xs font-medium text-cyan-300 backdrop-blur-md">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-              </span>
-              <span>Available for AI/ML &amp; Full-Stack Roles</span>
+            <div className="inline-flex items-center gap-2.5 rounded-full border border-border bg-card/80 px-3.5 py-1.5 text-xs font-medium text-muted-foreground">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              <span>Available for AI/ML &amp; Full-Stack Roles · Kerala, India</span>
             </div>
 
-            <div className="space-y-3">
-              <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight leading-[1.08] text-foreground">
-                Mishal{" "}
-                <span className="bg-gradient-to-r from-cyan-400 via-sky-400 to-indigo-400 bg-clip-text text-transparent">
-                  Muhammed TM
-                </span>
+            <div className="space-y-4">
+              <h1 className="text-4xl sm:text-5xl md:text-[3.5rem] font-bold tracking-[-0.035em] leading-[1.05] text-foreground">
+                Mishal Muhammed TM
               </h1>
-              <p className="inline-flex items-center gap-2 text-lg md:text-xl font-medium text-muted-foreground">
-                <Sparkles className="h-4 w-4 text-cyan-400" />
-                AI &amp; Data Science Graduate
+              <p className="text-lg md:text-xl font-normal text-muted-foreground tracking-tight">
+                AI &amp; Data Science Engineer building computer vision, RAG, and production web systems.
               </p>
             </div>
 
-            <p className="text-base text-muted-foreground max-w-lg leading-relaxed">
-              Artificial Intelligence and Data Science graduate with practical exposure to AI-driven academic and fitness applications. Experienced in applying computer vision, machine learning, and web technologies to solve real-world problems.
+            <p className="text-[15px] text-muted-foreground/90 max-w-lg leading-relaxed">
+              Artificial Intelligence and Data Science graduate focused on structured, user-centered AI applications—spanning multimodal retrieval, explainable NLP, and real-time computer vision.
             </p>
 
             {/* CTA Buttons */}
@@ -156,27 +146,25 @@ export default function Hero() {
             </div>
           </motion.div>
 
-          {/* Right: Photo and Tech stack queue */}
+          {/* Right: Interactive Globe & Capabilities */}
           <motion.div
-            initial={{ opacity: 0, y: 24 }}
+            initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: 0.12, ease: "easeOut" }}
-            className="space-y-6"
+            transition={{ duration: 0.6, delay: 0.1, ease: "easeOut" }}
+            className="lg:col-span-6 space-y-5"
           >
             {/* Interactive globe */}
             <div
-              className="relative mx-auto w-full h-[420px] md:h-[500px] overflow-hidden rounded-2xl border border-border/60 bg-card/30 shadow-xl backdrop-blur-sm ring-1 ring-border/50 transition-all duration-300 hover:shadow-2xl hover:shadow-accent/10 hover:-translate-y-1"
-              style={{ animation: "slideInRight 0.8s ease-out 0.2s both" }}
+              className="relative mx-auto w-full h-[400px] md:h-[460px] overflow-hidden rounded-2xl border border-border bg-card/70 backdrop-blur-sm transition-colors duration-300 hover:border-foreground/20"
             >
-              <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,hsl(var(--accent)/0.12),transparent_62%)]" />
               <AnimatedGlobe agentState={agentState} audioLevel={audioLevel} />
               <div className="pointer-events-none absolute inset-x-0 bottom-4 flex flex-col items-center gap-2 px-4">
                 {showQuestions && (
-                  <div className="pointer-events-auto w-full max-w-xs rounded-xl border border-cyan-400/30 bg-background/95 p-2 shadow-xl backdrop-blur-md">
-                    <p className="px-2 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-cyan-400">
+                  <div className="pointer-events-auto w-full max-w-xs rounded-xl border border-border bg-card/95 p-2 shadow-2xl backdrop-blur-md">
+                    <p className="px-2.5 pb-1.5 text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
                       Ask about Mishal
                     </p>
-                    <div className="flex flex-col gap-1">
+                    <div className="flex flex-col gap-0.5">
                       {PREPARED_PORTFOLIO_QUESTIONS.map((question) => (
                         <button
                           key={question}
@@ -185,7 +173,7 @@ export default function Hero() {
                             setShowQuestions(false);
                             askQuestion(question);
                           }}
-                          className="rounded-lg px-2.5 py-1.5 text-left text-xs text-foreground transition-colors hover:bg-cyan-500/15 hover:text-cyan-300"
+                          className="rounded-lg px-2.5 py-1.5 text-left text-xs text-foreground transition-colors hover:bg-secondary"
                         >
                           {question}
                         </button>
@@ -200,16 +188,16 @@ export default function Hero() {
                     onClick={toggleSession}
                     disabled={agentState === "connecting"}
                     aria-label={isSessionActive ? "Stop Gemini voice agent" : "Start Gemini voice agent"}
-                    className="inline-flex items-center gap-2.5 rounded-full border border-cyan-400/40 bg-background/85 px-4 py-2 text-xs font-medium text-foreground shadow-lg backdrop-blur-md transition-all duration-200 hover:border-cyan-400 hover:bg-background disabled:opacity-70"
+                    className="inline-flex items-center gap-2.5 rounded-full border border-border bg-background/90 px-4 py-2 text-xs font-medium text-foreground shadow-lg backdrop-blur-md transition-colors duration-200 hover:border-foreground/30 hover:bg-background disabled:opacity-70"
                   >
                     {agentState === "connecting" ? (
-                      <Loader2 className="h-4 w-4 animate-spin text-cyan-400" />
+                      <Loader2 className="h-3.5 w-3.5 animate-spin text-accent" />
                     ) : agentState === "speaking" ? (
-                      <Volume2 className="h-4 w-4 animate-pulse text-cyan-400" />
+                      <Volume2 className="h-3.5 w-3.5 animate-pulse text-accent" />
                     ) : isSessionActive ? (
-                      <MicOff className="h-4 w-4 text-rose-400" />
+                      <MicOff className="h-3.5 w-3.5 text-rose-500" />
                     ) : (
-                      <Mic className="h-4 w-4 text-cyan-400" />
+                      <Mic className="h-3.5 w-3.5 text-accent" />
                     )}
                     <span>{voiceLabel}</span>
                   </button>
@@ -220,50 +208,24 @@ export default function Hero() {
                     aria-label="Show prepared portfolio questions"
                     aria-expanded={showQuestions}
                     title="Prepared questions about Mishal"
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-cyan-400/40 bg-background/85 text-cyan-400 shadow-lg backdrop-blur-md transition-all duration-200 hover:border-cyan-400 hover:bg-background"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border bg-background/90 text-muted-foreground shadow-lg backdrop-blur-md transition-colors duration-200 hover:border-foreground/30 hover:text-foreground"
                   >
-                    <HelpCircle className="h-4 w-4" />
+                    <HelpCircle className="h-3.5 w-3.5" />
                   </button>
                 </div>
               </div>
             </div>
 
-            {/* Tech stack queue */}
-            <div className="space-y-4">
-              <h3 className="text-sm font-semibold text-accent uppercase tracking-wider text-center" style={{ animation: "slideInRight 0.8s ease-out 0.2s both" }}>
-                Tech Stack
-              </h3>
-              <div className="flex flex-wrap justify-center gap-3">
-                {techStack.map((tech, idx) => (
-                  <div
-                    key={tech.name}
-                    className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-card border border-border hover:border-accent hover:bg-accent/5 transition-all duration-300 cursor-default hover:shadow-lg hover:shadow-accent/20 hover:-translate-y-1 active:scale-95"
-                    style={{
-                      animation: `slideUp 0.6s ease-out ${0.3 + idx * 0.1}s both`,
-                    }}
-                  >
-                    <span className="text-xl transition-transform duration-300 group-hover:scale-110">
-                      {tech.icon}
-                    </span>
-                    <span className="text-sm font-medium text-foreground">
-                      {tech.name}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Featured stat */}
-            <div
-              className="p-4 rounded-xl bg-card/50 backdrop-blur-sm border border-border hover:border-accent/50 hover:shadow-lg hover:shadow-accent/10 transition-all duration-300 hover:-translate-y-1 active:scale-95 text-center max-w-sm mx-auto"
-              style={{ animation: "bounceIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55) 0.5s both" }}
-            >
-              <div className="text-2xl font-bold text-accent mb-1" style={{ animation: "pulseGlow 2s infinite" }}>
-                3+
-              </div>
-              <p className="text-xs text-muted-foreground">
-                AI-powered projects shipped in production
-              </p>
+            {/* Core Capabilities */}
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              {techStack.map((tech) => (
+                <span
+                  key={tech}
+                  className="rounded-md border border-border bg-card/70 px-3 py-1.5 font-mono text-xs text-muted-foreground transition-colors hover:border-foreground/25 hover:text-foreground"
+                >
+                  {tech}
+                </span>
+              ))}
             </div>
           </motion.div>
         </div>

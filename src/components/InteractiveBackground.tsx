@@ -1,24 +1,9 @@
 import { useEffect, useRef } from "react";
 
-type Particle = {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  radius: number;
-  alpha: number;
-};
-
-type ClickRipple = {
-  x: number;
-  y: number;
-  radius: number;
-  alpha: number;
-};
-
 /**
- * Full-viewport cursor-reactive background with a lerped aurora spotlight
- * and an interactive particle constellation canvas.
+ * Architectural cursor-reactive surface:
+ * - Smoothly lerped ambient spotlight that follows the pointer
+ * - Subtle precision dot-matrix canvas that illuminates near the cursor
  */
 export default function InteractiveBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -38,24 +23,12 @@ export default function InteractiveBackground() {
     let animationId = 0;
 
     const pointer = {
-      targetX: width * 0.5,
-      targetY: height * 0.35,
-      x: width * 0.5,
-      y: height * 0.35,
+      targetX: width * 0.65,
+      targetY: height * 0.25,
+      x: width * 0.65,
+      y: height * 0.25,
       active: false,
     };
-
-    const ripples: ClickRipple[] = [];
-
-    const particleCount = Math.min(72, Math.max(32, Math.floor((width * height) / 24000)));
-    const particles: Particle[] = Array.from({ length: particleCount }, () => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      vx: (Math.random() - 0.5) * 0.35,
-      vy: (Math.random() - 0.5) * 0.35,
-      radius: 1 + Math.random() * 1.4,
-      alpha: 0.22 + Math.random() * 0.38,
-    }));
 
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -72,16 +45,6 @@ export default function InteractiveBackground() {
       pointer.active = true;
     };
 
-    const handlePointerDown = (e: PointerEvent) => {
-      if (reducedMotion) return;
-      ripples.push({
-        x: e.clientX,
-        y: e.clientY,
-        radius: 6,
-        alpha: 0.45,
-      });
-    };
-
     const handlePointerLeave = () => {
       pointer.active = false;
     };
@@ -89,93 +52,45 @@ export default function InteractiveBackground() {
     resize();
     window.addEventListener("resize", resize);
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
-    window.addEventListener("pointerdown", handlePointerDown, { passive: true });
     document.addEventListener("mouseleave", handlePointerLeave);
 
+    const spacing = 32;
+    const influenceRadius = 210;
+
     const drawFrame = () => {
-      pointer.x += (pointer.targetX - pointer.x) * 0.085;
-      pointer.y += (pointer.targetY - pointer.y) * 0.085;
+      pointer.x += (pointer.targetX - pointer.x) * 0.08;
+      pointer.y += (pointer.targetY - pointer.y) * 0.08;
+
+      const isDark = document.documentElement.classList.contains("dark");
+      const glowColor = isDark ? "rgba(56, 189, 248, 0.075)" : "rgba(2, 132, 199, 0.055)";
+      const secondaryGlow = isDark ? "rgba(255, 255, 255, 0.03)" : "rgba(15, 23, 42, 0.025)";
 
       spotlight.style.background = `
-        radial-gradient(620px circle at ${pointer.x}px ${pointer.y}px, rgba(34, 211, 238, 0.14), transparent 58%),
-        radial-gradient(340px circle at ${pointer.x}px ${pointer.y}px, rgba(59, 130, 246, 0.11), transparent 50%)
+        radial-gradient(640px circle at ${pointer.x}px ${pointer.y}px, ${glowColor}, transparent 60%),
+        radial-gradient(280px circle at ${pointer.x}px ${pointer.y}px, ${secondaryGlow}, transparent 55%)
       `;
 
       ctx.clearRect(0, 0, width, height);
 
-      if (!reducedMotion) {
-        for (const p of particles) {
-          p.x += p.vx;
-          p.y += p.vy;
+      const baseDotAlpha = isDark ? 0.08 : 0.075;
+      const dotBaseRgb = isDark ? "255, 255, 255" : "9, 9, 11";
+      const accentRgb = isDark ? "56, 189, 248" : "2, 132, 199";
 
-          if (p.x < 0 || p.x > width) p.vx *= -1;
-          if (p.y < 0 || p.y > height) p.vy *= -1;
+      for (let x = spacing / 2; x < width; x += spacing) {
+        for (let y = spacing / 2; y < height; y += spacing) {
+          const dist = Math.hypot(x - pointer.x, y - pointer.y);
+          const proximity = pointer.active ? Math.max(0, 1 - dist / influenceRadius) : 0;
 
-          if (pointer.active) {
-            const dx = p.x - pointer.x;
-            const dy = p.y - pointer.y;
-            const distSq = dx * dx + dy * dy;
-            const influenceRadius = 155;
-            if (distSq > 1 && distSq < influenceRadius * influenceRadius) {
-              const dist = Math.sqrt(distSq);
-              const force = (1 - dist / influenceRadius) * 0.42;
-              p.x += (dx / dist) * force;
-              p.y += (dy / dist) * force;
-            }
-          }
-        }
-      }
-
-      const maxLinkDist = 135;
-      for (let i = 0; i < particles.length; i += 1) {
-        const a = particles[i];
-        const distToCursor = Math.hypot(a.x - pointer.x, a.y - pointer.y);
-        const cursorBoost = pointer.active ? Math.max(0, 1 - distToCursor / 220) : 0;
-
-        ctx.fillStyle = `rgba(56, 189, 248, ${Math.min(0.9, a.alpha + cursorBoost * 0.55)})`;
-        ctx.beginPath();
-        ctx.arc(a.x, a.y, a.radius + cursorBoost * 1.1, 0, Math.PI * 2);
-        ctx.fill();
-
-        if (pointer.active && distToCursor < 175) {
-          ctx.strokeStyle = `rgba(34, 211, 238, ${(1 - distToCursor / 175) * 0.28})`;
-          ctx.lineWidth = 0.85;
-          ctx.beginPath();
-          ctx.moveTo(a.x, a.y);
-          ctx.lineTo(pointer.x, pointer.y);
-          ctx.stroke();
-        }
-
-        for (let j = i + 1; j < particles.length; j += 1) {
-          const b = particles[j];
-          const dx = a.x - b.x;
-          const dy = a.y - b.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < maxLinkDist) {
-            const lineAlpha = (1 - dist / maxLinkDist) * (0.1 + cursorBoost * 0.16);
-            ctx.strokeStyle = `rgba(56, 189, 248, ${lineAlpha})`;
-            ctx.lineWidth = 0.7;
+          if (proximity > 0.02) {
+            ctx.fillStyle = `rgba(${accentRgb}, ${baseDotAlpha + proximity * 0.36})`;
             ctx.beginPath();
-            ctx.moveTo(a.x, a.y);
-            ctx.lineTo(b.x, b.y);
-            ctx.stroke();
+            ctx.arc(x, y, 1 + proximity * 0.85, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillStyle = `rgba(${dotBaseRgb}, ${baseDotAlpha})`;
+            ctx.fillRect(x - 0.6, y - 0.6, 1.2, 1.2);
           }
         }
-      }
-
-      for (let i = ripples.length - 1; i >= 0; i -= 1) {
-        const r = ripples[i];
-        r.radius += 3.2;
-        r.alpha *= 0.94;
-        if (r.alpha < 0.02) {
-          ripples.splice(i, 1);
-          continue;
-        }
-        ctx.strokeStyle = `rgba(34, 211, 238, ${r.alpha})`;
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
-        ctx.stroke();
       }
 
       if (!reducedMotion) {
@@ -189,17 +104,13 @@ export default function InteractiveBackground() {
       window.cancelAnimationFrame(animationId);
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", handlePointerMove);
-      window.removeEventListener("pointerdown", handlePointerDown);
       document.removeEventListener("mouseleave", handlePointerLeave);
     };
   }, []);
 
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-      <div
-        ref={spotlightRef}
-        className="absolute inset-0 transition-opacity duration-300"
-      />
+      <div ref={spotlightRef} className="absolute inset-0" />
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
     </div>
   );
