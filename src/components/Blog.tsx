@@ -36,7 +36,7 @@ export default function Blog() {
                 <div className="flex-1">
                   <h3 className="text-xl font-bold text-foreground">Research and Development</h3>
                   <p className="text-sm text-accent font-semibold">Guido Freelance Project Centre, Kerala</p>
-                  <p className="text-sm text-muted-foreground">December 2025 – Present</p>
+                  <p className="text-sm text-muted-foreground">December 2025 – October 2026</p>
                 </div>
               </div>
 
@@ -88,7 +88,7 @@ export default function Blog() {
                 <div className="flex-1">
                   <h3 className="text-xl font-bold text-foreground">AI &amp; ML Internship</h3>
                   <p className="text-sm text-accent font-semibold">Ediglobe, Bangalore</p>
-                  <p className="text-sm text-muted-foreground">July 2026 – Present</p>
+                  <p className="text-sm text-muted-foreground">July 2026 – October 2026</p>
                 </div>
               </div>
 

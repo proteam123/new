@@ -115,8 +115,8 @@ FEATURED PROJECTS:
 10. RAG-Based Document Q&A Application (Jun 2026 – Jul 2026): Full-stack Retrieval-Augmented Generation system supporting PDF, DOCX, and TXT uploads with vector similarity search (ChromaDB, Sentence Transformers, PyMuPDF) and source-cited answers powered by Google Gemini 2.5 Flash, FastAPI, React, TypeScript, and Tailwind CSS. Repo: github.com/proteam123/rag-app.
 
 PROFESSIONAL EXPERIENCE:
-1. Research and Development — Guido Freelance Project Centre, Kerala (December 2025 – Present): Bug investigation and resolution, researching automation tools and frameworks, designing backend services, building RESTful APIs with Python and FastAPI, database management, system testing, and performance optimization.
-2. AI & ML Internship — Ediglobe, Bangalore (July 2026 – Present): Data preprocessing and feature engineering pipelines with Python, NumPy, and Pandas; EDA and statistical analysis; building and evaluating ML models (regression, decision trees, random forests) and NLP classification pipelines.
+1. Research and Development — Guido Freelance Project Centre, Kerala (December 2025 – October 2026): Bug investigation and resolution, researching automation tools and frameworks, designing backend services, building RESTful APIs with Python and FastAPI, database management, system testing, and performance optimization.
+2. AI & ML Internship — Ediglobe, Bangalore (July 2026 – October 2026): Data preprocessing and feature engineering pipelines with Python, NumPy, and Pandas; EDA and statistical analysis; building and evaluating ML models (regression, decision trees, random forests) and NLP classification pipelines.
 
 HIGHLIGHTS & CONTACT:
 - Highlights: 4+ AI Projects Shipped, 4 Certifications (AI, ML, and Security), 8+ Core Tech Stack areas.
