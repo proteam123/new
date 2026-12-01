@@ -61,7 +61,7 @@ export default function Hero() {
           >
             <div className="inline-flex items-center gap-2.5 rounded-full border border-border bg-card/80 px-3.5 py-1.5 text-xs font-medium text-muted-foreground">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-              <span>Available for AI/ML &amp; Full-Stack Roles · Kerala, India</span>
+              <span>Available for AI/ML &amp; Full-Stack Roles · Abu Dhabi, UAE</span>
             </div>
 
             <div className="space-y-4">

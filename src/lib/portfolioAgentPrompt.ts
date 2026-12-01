@@ -72,7 +72,7 @@ RESPONSE RULES:
 VERIFIED FACTS — MISHAL MUHAMMED TM (THIS WEBSITE ONLY):
 - Full Name: Mishal Muhammed TM
 - Title: AI & Data Science Graduate
-- Location: Kerala, India (open to relocation)
+- Location: Abu Dhabi, UAE (open to relocation).
 - Availability: Available for full-time roles, freelance projects, and collaborations.
 - Summary: Mishal Muhammed TM is an Artificial Intelligence and Data Science graduate focused on computer vision, machine learning, NLP, and AI-driven academic and fitness applications, combining ML and web technologies to build structured, user-focused AI systems.
 
