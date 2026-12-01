@@ -1,9 +1,9 @@
 import {
   PORTFOLIO_AGENT_SYSTEM_PROMPT,
   PORTFOLIO_NAVIGATION_TOOLS,
-} from "../src/lib/portfolioAgentPrompt";
+} from "../src/lib/portfolioAgentPrompt.js";
 
-const DEFAULT_LIVE_MODEL = "models/gemini-2.5-flash-native-audio-preview-12-2025";
+const DEFAULT_LIVE_MODEL = "models/gemini-3.8-live";
 
 type TokenRequest = {
   method?: string;
@@ -15,7 +15,7 @@ type TokenResponse = {
 };
 
 /**
- * Mints a single-use ephemeral auth token from Gemini's v1alpha auth_tokens endpoint
+ * Mints a single-use ephemeral auth token from Gemini's v1beta auth_tokens endpoint
  * so the browser can connect to the Live API without exposing GEMINI_API_KEY.
  */
 export async function createGeminiEphemeralToken(
@@ -27,7 +27,7 @@ export async function createGeminiEphemeralToken(
   const newSessionExpireTime = new Date(now + 60 * 1000).toISOString();
 
   const response = await fetch(
-    "https://generativelanguage.googleapis.com/v1alpha/auth_tokens",
+    "https://generativelanguage.googleapis.com/v1beta/auth_tokens",
     {
       method: "POST",
       headers: {

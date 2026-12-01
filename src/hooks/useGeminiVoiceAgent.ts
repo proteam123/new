@@ -44,7 +44,7 @@ type GeminiLiveServerMessage = {
 
 const INPUT_SAMPLE_RATE = 16000;
 const OUTPUT_SAMPLE_RATE = 24000;
-const DEFAULT_LIVE_MODEL = "models/gemini-2.5-flash-native-audio-preview-12-2025";
+const DEFAULT_LIVE_MODEL = "models/gemini-3.8-live";
 const SILENCE_TIMEOUT_MS = 6000;
 const SPEECH_RMS_THRESHOLD = 0.03;
 
@@ -85,16 +85,8 @@ async function resolveLiveEndpoint(): Promise<{ url: string; model: string }> {
   if (tokenResponse.ok) {
     const data = (await tokenResponse.json()) as { token: string; model?: string };
     return {
-      url: `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained?access_token=${encodeURIComponent(data.token)}`,
+      url: `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=${encodeURIComponent(data.token)}`,
       model: data.model || DEFAULT_LIVE_MODEL,
-    };
-  }
-
-  const fallbackKey = import.meta.env.VITE_GEMINI_API_KEY as string | undefined;
-  if (fallbackKey) {
-    return {
-      url: `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(fallbackKey)}`,
-      model: (import.meta.env.VITE_GEMINI_LIVE_MODEL as string | undefined) || DEFAULT_LIVE_MODEL,
     };
   }
 
@@ -102,7 +94,7 @@ async function resolveLiveEndpoint(): Promise<{ url: string; model: string }> {
   const message =
     typeof errorPayload?.error === "string"
       ? errorPayload.error
-      : "Gemini API key is not configured on the server.";
+      : `Voice token request failed (HTTP ${tokenResponse.status}). Check the Vercel function logs.`;
   throw new Error(message);
 }
 
@@ -221,19 +213,7 @@ export function useGeminiVoiceAgent() {
   const sendTextQuestion = useCallback((socket: WebSocket, question: string) => {
     if (socket.readyState !== WebSocket.OPEN) return;
     lastSpeechTimeRef.current = Date.now();
-    socket.send(
-      JSON.stringify({
-        clientContent: {
-          turns: [
-            {
-              role: "user",
-              parts: [{ text: question }],
-            },
-          ],
-          turnComplete: true,
-        },
-      }),
-    );
+    socket.send(JSON.stringify({ realtimeInput: { text: question } }));
   }, []);
 
   const scheduleAudioChunk = useCallback(
@@ -322,12 +302,10 @@ export function useGeminiVoiceAgent() {
         socket.send(
           JSON.stringify({
             realtimeInput: {
-              mediaChunks: [
-                {
-                  mimeType: `audio/pcm;rate=${INPUT_SAMPLE_RATE}`,
-                  data: int16ToBase64(pcm16),
-                },
-              ],
+              audio: {
+                mimeType: `audio/pcm;rate=${INPUT_SAMPLE_RATE}`,
+                data: int16ToBase64(pcm16),
+              },
             },
           }),
         );

@@ -1,4 +1,4 @@
-import { PORTFOLIO_SECTIONS } from "./portfolioNavigation";
+import { PORTFOLIO_SECTIONS } from "./portfolioNavigation.js";
 
 export const OFF_TOPIC_REFUSAL = "Sorry, I can't provide that answer.";
 
@@ -7,6 +7,7 @@ export const PORTFOLIO_NAVIGATION_TOOLS = [
     functionDeclarations: [
       {
         name: "navigate_to_section",
+        behavior: "BLOCKING",
         description:
           "Scrolls the portfolio website to the requested section and highlights it for 4 seconds. Call this whenever the visitor asks about Mishal's CV/resume, contact details, projects, skills, education, certifications, or experience.",
         parameters: {
@@ -24,6 +25,7 @@ export const PORTFOLIO_NAVIGATION_TOOLS = [
       },
       {
         name: "end_voice_session",
+        behavior: "BLOCKING",
         description:
           "Ends the voice agent session when the visitor says no, no thank you, thank you, thanks, bye, that's all, or indicates they are finished.",
         parameters: {
