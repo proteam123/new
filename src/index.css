@@ -193,3 +193,10 @@
   transition: box-shadow 0.3s ease;
   scroll-margin-top: 5rem;
 }
+
+@media (pointer: fine) {
+  html.custom-cursor-active,
+  html.custom-cursor-active * {
+    cursor: none !important;
+  }
+}
