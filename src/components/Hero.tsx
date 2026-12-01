@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { Github, Linkedin, Mail, Eye, Download, Mic, MicOff, Loader2, Volume2, HelpCircle } from "lucide-react";
+import { Github, Linkedin, Mail, Eye, Download, Mic, MicOff, Loader2, Volume2, HelpCircle, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import AnimatedGlobe from "./AnimatedGlobe";
 import { useGeminiVoiceAgent } from "@/hooks/useGeminiVoiceAgent";
@@ -47,38 +48,43 @@ export default function Hero() {
     agentState === "connecting" || agentState === "listening" || agentState === "speaking";
 
   return (
-    <section id="hero" className="relative pt-20 pb-4 md:pt-28 md:pb-4 overflow-hidden">
-      {/* Animated background grid */}
-      <div className="absolute inset-0 opacity-10">
-        <div
-          className="absolute inset-0"
-          style={{
-            backgroundImage: "linear-gradient(to right, #80808012 1px, transparent 1px), linear-gradient(to bottom, #80808012 1px, transparent 1px)",
-            backgroundSize: "50px 50px",
-            animation: "grid-move 20s linear infinite",
-          }}
-        />
-      </div>
-
+    <section id="hero" className="relative pt-14 pb-12 md:pt-20 md:pb-16 overflow-hidden">
       {/* Radial gradient overlay */}
-      <div className="absolute inset-0 bg-gradient-to-br from-accent/5 via-transparent to-transparent opacity-40 pointer-events-none" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-cyan-500/8 via-transparent to-indigo-500/5" />
 
       {/* Content */}
-      <div className="container relative z-10 py-8">
+      <div className="container relative z-10 py-6">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           {/* Left: Name and intro */}
-          <div className="space-y-8" style={{ animation: "slideInLeft 0.8s ease-out" }}>
-            <div className="space-y-4">
-              <h1 className="text-5xl md:text-6xl font-bold text-foreground leading-tight" style={{ animation: "slideUp 0.8s ease-out 0.1s both" }}>
-                Mishal Muhammed TM
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, ease: "easeOut" }}
+            className="space-y-7"
+          >
+            <div className="inline-flex items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3.5 py-1.5 text-xs font-medium text-cyan-300 backdrop-blur-md">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+              </span>
+              <span>Available for AI/ML &amp; Full-Stack Roles</span>
+            </div>
+
+            <div className="space-y-3">
+              <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight leading-[1.08] text-foreground">
+                Mishal{" "}
+                <span className="bg-gradient-to-r from-cyan-400 via-sky-400 to-indigo-400 bg-clip-text text-transparent">
+                  Muhammed TM
+                </span>
               </h1>
-              <p className="text-xl text-muted-foreground" style={{ animation: "slideUp 0.8s ease-out 0.2s both" }}>
-                AI & Data Science Graduate
+              <p className="inline-flex items-center gap-2 text-lg md:text-xl font-medium text-muted-foreground">
+                <Sparkles className="h-4 w-4 text-cyan-400" />
+                AI &amp; Data Science Graduate
               </p>
             </div>
 
-            <p className="text-base text-muted-foreground max-w-lg leading-relaxed" style={{ animation: "slideUp 0.8s ease-out 0.3s both" }}>
-              Artificial Intelligence and Data Science graduate with practical exposure to AI-driven academic and fitness applications. Experienced in applying computer vision, machine learning, and web technologies to solve real-world problems. Interested in developing structured, user-focused AI systems with strong academic foundations.
+            <p className="text-base text-muted-foreground max-w-lg leading-relaxed">
+              Artificial Intelligence and Data Science graduate with practical exposure to AI-driven academic and fitness applications. Experienced in applying computer vision, machine learning, and web technologies to solve real-world problems.
             </p>
 
             {/* CTA Buttons */}
@@ -148,10 +154,15 @@ export default function Hero() {
                 <Github className="w-5 h-5 text-accent" />
               </a>
             </div>
-          </div>
+          </motion.div>
 
           {/* Right: Photo and Tech stack queue */}
-          <div className="space-y-6">
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, delay: 0.12, ease: "easeOut" }}
+            className="space-y-6"
+          >
             {/* Interactive globe */}
             <div
               className="relative mx-auto w-full h-[420px] md:h-[500px] overflow-hidden rounded-2xl border border-border/60 bg-card/30 shadow-xl backdrop-blur-sm ring-1 ring-border/50 transition-all duration-300 hover:shadow-2xl hover:shadow-accent/10 hover:-translate-y-1"
@@ -254,7 +265,7 @@ export default function Hero() {
                 AI-powered projects shipped in production
               </p>
             </div>
-          </div>
+          </motion.div>
         </div>
       </div>
 

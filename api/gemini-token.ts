@@ -1,9 +1,4 @@
-import {
-  PORTFOLIO_AGENT_SYSTEM_PROMPT,
-  PORTFOLIO_NAVIGATION_TOOLS,
-} from "../src/lib/portfolioAgentPrompt.js";
-
-const DEFAULT_LIVE_MODEL = "models/gemini-3.8-live";
+const DEFAULT_LIVE_MODEL = "models/gemini-2.5-flash-native-audio-preview-12-2025";
 
 type TokenRequest = {
   method?: string;
@@ -40,23 +35,6 @@ export async function createGeminiEphemeralToken(
         newSessionExpireTime,
         bidiGenerateContentSetup: {
           model,
-          generationConfig: {
-            responseModalities: ["AUDIO"],
-            temperature: 0,
-            speechConfig: {
-              voiceConfig: {
-                prebuiltVoiceConfig: {
-                  voiceName: "Puck",
-                },
-              },
-            },
-          },
-          systemInstruction: {
-            parts: [{ text: PORTFOLIO_AGENT_SYSTEM_PROMPT }],
-          },
-          inputAudioTranscription: {},
-          outputAudioTranscription: {},
-          tools: PORTFOLIO_NAVIGATION_TOOLS,
         },
       }),
     },

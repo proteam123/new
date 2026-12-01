@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { ExternalLink, Github } from "lucide-react";
 
@@ -58,40 +59,35 @@ const projects = [
 
 export default function Projects() {
   return (
-    <section id="projects" className="relative pt-4 pb-20 border-t border-border overflow-hidden">
-      {/* Grid Background */}
-      <div className="absolute inset-0 opacity-5">
-        <div
-          style={{
-            backgroundImage: `
-              linear-gradient(0deg, transparent 24%, rgba(0, 217, 255, 0.1) 25%, rgba(0, 217, 255, 0.1) 26%, transparent 27%, transparent 74%, rgba(0, 217, 255, 0.1) 75%, rgba(0, 217, 255, 0.1) 76%, transparent 77%, transparent),
-              linear-gradient(90deg, transparent 24%, rgba(0, 217, 255, 0.1) 25%, rgba(0, 217, 255, 0.1) 26%, transparent 27%, transparent 74%, rgba(0, 217, 255, 0.1) 75%, rgba(0, 217, 255, 0.1) 76%, transparent 77%, transparent)
-            `,
-            backgroundSize: "60px 60px",
-          }}
-          className="absolute inset-0"
-        />
-      </div>
-
+    <section id="projects" className="relative py-20 border-t border-border/60 overflow-hidden">
       <div className="container relative z-10 space-y-12">
         {/* Section Header */}
-        <div className="space-y-4" style={{ animation: "slideUp 0.8s ease-out" }}>
-          <h2 className="text-4xl font-bold text-foreground">Projects</h2>
-          <p className="text-lg text-muted-foreground max-w-2xl">
-            A selection of AI-driven applications and systems I've built, showcasing expertise in machine learning,
-            computer vision, and full-stack development.
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.5 }}
+          className="space-y-3"
+        >
+          <span className="inline-block text-xs font-semibold uppercase tracking-widest text-accent">
+            Selected Work
+          </span>
+          <h2 className="text-3xl md:text-4xl font-bold text-foreground">Featured Projects</h2>
+          <p className="text-base md:text-lg text-muted-foreground max-w-2xl">
+            AI-driven applications and full-stack systems combining machine learning, computer vision, and modern web engineering.
           </p>
-        </div>
+        </motion.div>
 
         {/* Projects Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {projects.map((project, index) => (
-            <div
+            <motion.div
               key={project.id}
-              className="group rounded-lg overflow-hidden bg-card border border-border hover:border-accent transition-all duration-300 hover:shadow-lg hover:shadow-accent/20 hover:-translate-y-2 active:scale-95"
-              style={{
-                animation: `slideUp 0.6s ease-out ${0.1 + index * 0.15}s both`,
-              }}
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: 0.45, delay: index * 0.08 }}
+              className="group rounded-2xl overflow-hidden bg-card/65 backdrop-blur-md border border-border/70 hover:border-cyan-400/50 transition-all duration-300 hover:shadow-2xl hover:shadow-cyan-500/10 hover:-translate-y-1.5"
             >
               {/* Project Image */}
               <div className="relative h-48 overflow-hidden bg-muted">
@@ -171,7 +167,7 @@ export default function Projects() {
                   </Button>
                 </div>
               </div>
-            </div>
+            </motion.div>
           ))}
         </div>
       </div>

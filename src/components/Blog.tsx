@@ -1,21 +1,31 @@
-import { ArrowRight, Briefcase } from "lucide-react";
+import { motion } from "framer-motion";
+import { Briefcase } from "lucide-react";
 
 export default function Blog() {
   return (
-    <section id="experience" className="py-20 border-t border-border">
+    <section id="experience" className="py-20 border-t border-border/60">
       <div className="container space-y-12">
         {/* Section Header */}
-        <div className="space-y-4">
-          <h2 className="text-4xl font-bold text-foreground">Professional Experience</h2>
-          <p className="text-lg text-muted-foreground max-w-2xl">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.5 }}
+          className="space-y-3"
+        >
+          <span className="inline-block text-xs font-semibold uppercase tracking-widest text-accent">
+            Career &amp; Internships
+          </span>
+          <h2 className="text-3xl md:text-4xl font-bold text-foreground">Professional Experience</h2>
+          <p className="text-base md:text-lg text-muted-foreground max-w-2xl">
             My professional journey in AI development, backend engineering, and system design.
           </p>
-        </div>
+        </motion.div>
 
         {/* Experience */}
         <div className="space-y-6">
           {/* Current Experience */}
-          <div className="group p-8 rounded-lg bg-card border border-border hover:border-accent hover:bg-accent/5 transition-all duration-200">
+          <div className="group p-8 rounded-2xl bg-card/65 backdrop-blur-md border border-border/70 hover:border-cyan-400/50 hover:bg-card/85 transition-all duration-300 hover:shadow-xl hover:shadow-cyan-500/5">
             <div className="space-y-4">
               <div className="flex items-start gap-4">
                 <div className="p-3 rounded-lg bg-accent/10">
@@ -67,7 +77,7 @@ export default function Blog() {
           </div>
 
           {/* Ediglobe Experience */}
-          <div className="group p-8 rounded-lg bg-card border border-border hover:border-accent hover:bg-accent/5 transition-all duration-200">
+          <div className="group p-8 rounded-2xl bg-card/65 backdrop-blur-md border border-border/70 hover:border-cyan-400/50 hover:bg-card/85 transition-all duration-300 hover:shadow-xl hover:shadow-cyan-500/5">
             <div className="space-y-4">
               <div className="flex items-start gap-4">
                 <div className="p-3 rounded-lg bg-accent/10">
