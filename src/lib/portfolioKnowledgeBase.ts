@@ -10,7 +10,7 @@ import {
   SITE_INCONSISTENCIES,
   SKILL_CATEGORIES,
   SPOKEN_LANGUAGES,
-} from "@/data/portfolioData";
+} from "../data/portfolioData.js";
 
 export const PORTFOLIO_DATA_SECTIONS = [
   "all",

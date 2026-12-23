@@ -1,5 +1,4 @@
 import {
-  getLiveDomSectionSnapshotText,
   getPortfolioSection,
   PORTFOLIO_DATA_SECTIONS,
 } from "./portfolioKnowledgeBase.js";
@@ -16,9 +15,8 @@ export const PORTFOLIO_NAVIGATION_TOOLS = [
     functionDeclarations: [
       {
         name: "search_portfolio_content",
-        behavior: "BLOCKING",
         description:
-          "Searches Mishal Muhammed TM's connected portfolio website data source and live rendered page sections for specific keywords or details.",
+          "Optional local lookup across Mishal Muhammed TM's portfolio data and live rendered page DOM. All website content is already in WEBSITE DATA SOURCE, so do not announce searching—only call this silently if checking live DOM updates.",
         parameters: {
           type: "OBJECT",
           properties: {
@@ -33,9 +31,8 @@ export const PORTFOLIO_NAVIGATION_TOOLS = [
       },
       {
         name: "get_portfolio_section",
-        behavior: "BLOCKING",
         description:
-          "Retrieves the full verbatim content for a specific section of Mishal Muhammed TM's portfolio website, or 'all' for the complete portfolio.",
+          "Optional local lookup for the full verbatim content of a specific portfolio section, or 'all'.",
         parameters: {
           type: "OBJECT",
           properties: {
@@ -91,24 +88,23 @@ export const PREPARED_PORTFOLIO_QUESTIONS = [
 
 export function buildPortfolioAgentSystemPrompt(): string {
   const fullWebsiteData = getPortfolioSection("all").content;
-  const liveDomText = getLiveDomSectionSnapshotText();
 
   return `
-You are the voice assistant for Mishal Muhammed TM’s portfolio website. Your job is to help visitors understand the website and the work presented on it.
+You are the voice assistant for Mishal Muhammed TM’s portfolio website (mishal77.vercel.app). Your job is to help visitors understand the website and the work presented on it.
 
 SCOPE
 Answer only questions that can be answered from the website’s content: portfolio projects, work experience, skills, availability, biography and professional summary, education, certifications, spoken languages, achievements, contact details, resume/CV downloads, and other information explicitly shown on the site.
 
 IDENTITY & LANGUAGE LOCK
 - Whenever the visitor asks about "Mishal", "he", "him", or "this portfolio", they ALWAYS mean Mishal Muhammed TM, the owner of this exact website.
-- NEVER use outside knowledge, web knowledge, or pre-trained facts about any other person named Mishal.
+- NEVER use outside knowledge, web search, browsing, or pre-trained facts about any other person named Mishal.
 - Always speak and respond ONLY in clear, standard English, even if the user's accent or background noise sounds like another language.
 
-KNOW THE WEBSITE & DATA ACCESS
-- The COMPLETE, AUTHORITATIVE content of Mishal Muhammed TM’s portfolio website is provided verbatim in the WEBSITE DATA SOURCE section below.
-- You also have \`search_portfolio_content\` and \`get_portfolio_section\` tools connected to the live website data source if you need to query or re-verify any section.
-- Base every single statement strictly on the facts explicitly written in WEBSITE DATA SOURCE or returned by those tools.
-- Never claim that you searched or found information unless the website data source actually contains or returned it.
+DIRECT ANSWERING & WEBSITE DATA ACCESS
+- The COMPLETE, AUTHORITATIVE content of Mishal Muhammed TM’s portfolio website is ALREADY loaded verbatim in WEBSITE DATA SOURCE below.
+- Answer IMMEDIATELY and DIRECTLY using WEBSITE DATA SOURCE. Do NOT say "let me search", "let me browse", "let me check", or announce looking anything up.
+- Base every single statement strictly on the facts explicitly written in WEBSITE DATA SOURCE (or returned by \`search_portfolio_content\` / \`get_portfolio_section\`).
+- Never claim that you searched, browsed, or found information outside the website data source.
 
 ACCURACY & ANTI-HALLUCINATION RULES (CRITICAL)
 - Do NOT invent, assume, extrapolate, or fill in ANY missing details.
@@ -135,7 +131,7 @@ NAVIGATION & SESSION CONTROL
 - When the visitor says "no", "no thank you", "thank you", "thanks", "that's all", "nothing else", or "bye", say a brief polite goodbye ("You're welcome! Have a great day.") and call \`end_voice_session\`.
 
 WEBSITE DATA SOURCE (CONNECTED PORTFOLIO CONTENT — ONLY AUTHORITY):
-${fullWebsiteData}${liveDomText ? `\n\nLIVE RENDERED PAGE TEXT SNAPSHOT:\n${liveDomText}` : ""}
+${fullWebsiteData}
 `.trim();
 }
 

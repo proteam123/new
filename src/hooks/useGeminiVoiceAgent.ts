@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  buildPortfolioAgentSystemPrompt,
+  PORTFOLIO_AGENT_SYSTEM_PROMPT,
   PORTFOLIO_NAVIGATION_TOOLS,
 } from "@/lib/portfolioAgentPrompt";
 import {
@@ -356,7 +356,6 @@ export function useGeminiVoiceAgent() {
       }, 250);
 
       socket.onopen = () => {
-        const liveSystemPrompt = buildPortfolioAgentSystemPrompt();
         socket.send(
           JSON.stringify({
             setup: {
@@ -373,7 +372,7 @@ export function useGeminiVoiceAgent() {
                 },
               },
               systemInstruction: {
-                parts: [{ text: liveSystemPrompt }],
+                parts: [{ text: PORTFOLIO_AGENT_SYSTEM_PROMPT }],
               },
               inputAudioTranscription: {},
               outputAudioTranscription: {},
