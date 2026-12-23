@@ -38,7 +38,7 @@ const SECTION_KEYWORDS: Array<{ section: PortfolioSection; pattern: RegExp }> = 
   { section: "education", pattern: /\b(education|study|studied|college|degree|b\.?tech|university|mes)\b/i },
   { section: "certifications", pattern: /\b(certif\w*|course\w*|forage|ibm|prompters|outrix|techmaghi)\b/i },
   { section: "experience", pattern: /\b(experience|work|intern\w*|job|guido|ediglobe|career)\b/i },
-  { section: "projects", pattern: /\b(project\w*|mentora|pose|curl|clickbait|rag|built)\b/i },
+  { section: "projects", pattern: /\b(project\w*|mentora|pose|curl|clickbait|rag|news-agent|ai daily|local ocr|docling|multimodal|graphrag|neo4j|text-to-sql|expense tracker|built)\b/i },
   { section: "skills", pattern: /\b(skill\w*|tech\s*stack|python|react|fastapi|ml|machine learning|ai)\b/i },
   { section: "hero", pattern: /\b(who is mishal|about mishal|introduce|overview)\b/i },
 ];

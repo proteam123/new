@@ -1,131 +1,7 @@
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { ExternalLink, Github, FolderGit2 } from "lucide-react";
-
-type ProjectItem = {
-  id: number;
-  title: string;
-  subtitle: string;
-  description: string;
-  image?: string;
-  tags: string[];
-  demoUrl?: string;
-  audioUrl?: string;
-  repoUrl: string;
-  period: string;
-};
-
-const projects: ProjectItem[] = [
-  {
-    id: 1,
-    title: "AI Daily (NEWS-AGENT)",
-    subtitle: "Self-Running AI News Agent",
-    description:
-      "An autonomous AI news agent that reads 7 AI news feeds in parallel every morning (OpenAI, Google DeepMind, Google AI, Hugging Face, TechCrunch, MIT Tech Review, The Verge), summarizes each story as What / How / Why, and publishes a searchable web page via GitHub Actions and GitHub Pages.",
-    tags: ["Python", "AI Agents", "GitHub Actions", "GitHub Pages", "Automation"],
-    repoUrl: "https://github.com/proteam123/NEWS-AGENT",
-    period: "Nov 2026",
-  },
-  {
-    id: 2,
-    title: "Local OCR",
-    subtitle: "Offline Image-to-Markdown Converter",
-    description:
-      "A local optical character recognition tool powered by Python and Docling that converts images containing text into clean, structured Markdown documents with local GPU support and zero cloud dependency.",
-    tags: ["Python", "Docling", "OCR", "Document AI", "Local AI"],
-    repoUrl: "https://github.com/proteam123/LOCAL-OCR",
-    period: "Nov 2026",
-  },
-  {
-    id: 3,
-    title: "Multimodal Document Assistant",
-    subtitle: "Multimodal RAG Application",
-    description:
-      "A Multimodal Retrieval-Augmented Generation system that lets users query PDF documents in natural language. Extracts text, tables, and images, processes visual content with vision LLMs, and delivers interactive Q&A through a Streamlit interface.",
-    tags: ["Python", "Multimodal RAG", "Vision LLM", "Streamlit", "PDF Processing"],
-    repoUrl: "https://github.com/proteam123/MULTI-MODEL-RAG",
-    period: "Nov 2026",
-  },
-  {
-    id: 4,
-    title: "GraphRAG with Neo4j",
-    subtitle: "Knowledge-Graph Retrieval System",
-    description:
-      "A Graph-based Retrieval-Augmented Generation application combining LLMs and Neo4j. Extracts entities and relationships from text into a knowledge graph and uses graph traversal to answer complex natural-language queries.",
-    tags: ["Python", "GraphRAG", "Neo4j", "Knowledge Graph", "LLM"],
-    repoUrl: "https://github.com/proteam123/GRAPH-RAG",
-    period: "Nov 2026",
-  },
-  {
-    id: 5,
-    title: "Text-to-SQL Agent",
-    subtitle: "Natural Language Database Query Agent",
-    description:
-      "A Natural Language to SQL agent enabling users to query databases in plain English. Includes schema indexing, SQL safety guardrails, query caching, token tracking, an evaluation harness, and a web/API interface.",
-    tags: ["Python", "Text-to-SQL", "AI Agent", "SQL Guard", "LLM"],
-    repoUrl: "https://github.com/proteam123/TEXT-TO-SQL",
-    period: "Nov 2026",
-  },
-  {
-    id: 6,
-    title: "Personal Expense Tracker",
-    subtitle: "Streamlit Analytics & Expense Manager",
-    description:
-      "A personal finance and expense tracking application featuring a modular Python backend, CSV storage, category grouping, automated report generation, expense chart visualizations, and a Streamlit web frontend.",
-    tags: ["Python", "Streamlit", "Data Visualization", "CSV", "Testing"],
-    repoUrl: "https://github.com/proteam123/expense-tracker",
-    period: "Sep 2026",
-  },
-  {
-    id: 7,
-    title: "Mentora-AI",
-    subtitle: "AI Mentor and Tutor System",
-    description:
-      "An AI-powered academic mentor platform designed to support students, teachers, and parents in the learning process. Features automated attendance tracking, performance monitoring, and NLP-based personalized learning guidance to enhance educational effectiveness and accessibility.",
-    image: "/mentora-ai.png",
-    tags: ["Python", "NLP", "FastAPI", "React", "AI"],
-    demoUrl: "/mentora demo.mp4",
-    audioUrl: "/mentora audio.mp4",
-    repoUrl: "https://github.com/proteam123/mentor",
-    period: "Nov 2025 – May 2026",
-  },
-  {
-    id: 8,
-    title: "AI Pose Estimation and Curl Tracker",
-    subtitle: "Fitness Monitoring Application",
-    description:
-      "An AI-based fitness monitoring application focused on real-time posture and exercise tracking. Uses pose estimation and computer vision techniques to analyze body movements, count exercise repetitions accurately, and provide visual feedback to support proper exercise form.",
-    image: "/ai pose estimation.png",
-    tags: ["Computer Vision", "Python", "Pose Estimation", "Real-time Processing"],
-    demoUrl: "/ai pose.mp4",
-    repoUrl: "https://github.com/proteam123/ai-pose-",
-    period: "Jan 2025 - Mar 2025",
-  },
-  {
-    id: 9,
-    title: "Explainable Clickbait Detection System",
-    subtitle: "AI-Powered Fake News Analysis Platform",
-    description:
-      "An explainable AI application that detects clickbait headlines using NLP and Transformer models while providing word-level explanations through LIME. Features a FastAPI backend, interactive web dashboard with Chart.js visualizations, and a Chrome extension for real-time clickbait detection across websites.",
-    image: "/clickbait-detection.png",
-    tags: ["Python", "DistilBERT", "FastAPI", "PyTorch", "LIME", "Chart.js", "Chrome Extension"],
-    demoUrl: "/click bait detection.mp4",
-    repoUrl: "https://github.com/proteam123",
-    period: "Jan 2026 – May 2026",
-  },
-  {
-    id: 10,
-    title: "RAG-Based Document Q&A Application",
-    subtitle: "AI-Powered RAG System",
-    description:
-      "Built a full-stack Retrieval-Augmented Generation system that lets users upload PDF, DOCX, and TXT documents and ask natural-language questions against them. The system retrieves the most relevant content using vector similarity search and generates accurate, context-grounded answers with source citations via Google Gemini 2.5 Flash.",
-    image: "/rag image.png",
-    tags: ["Python", "FastAPI", "React", "TypeScript", "Gemini AI", "ChromaDB", "Sentence Transformers", "RAG", "PyMuPDF", "Tailwind CSS"],
-    demoUrl: "/rag image.png",
-    repoUrl: "https://github.com/proteam123/rag-app",
-    period: "Jun 2026 - Jul 2026",
-  },
-];
+import { PORTFOLIO_PROJECTS } from "@/data/portfolioData";
 
 export default function Projects() {
   return (
@@ -152,7 +28,7 @@ export default function Projects() {
 
         {/* Projects Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {projects.map((project, index) => (
+          {PORTFOLIO_PROJECTS.map((project, index) => (
             <motion.div
               key={project.id}
               initial={{ opacity: 0, y: 18 }}

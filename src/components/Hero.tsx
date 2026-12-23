@@ -6,15 +6,7 @@ import { toast } from "sonner";
 import AnimatedGlobe from "./AnimatedGlobe";
 import { useGeminiVoiceAgent } from "@/hooks/useGeminiVoiceAgent";
 import { PREPARED_PORTFOLIO_QUESTIONS } from "@/lib/portfolioAgentPrompt";
-
-const techStack = [
-  "Python",
-  "TypeScript",
-  "React",
-  "FastAPI",
-  "Computer Vision",
-  "RAG & LLMs",
-];
+import { HERO_TECH_STACK, PORTFOLIO_OWNER } from "@/data/portfolioData";
 
 export default function Hero() {
   const { agentState, audioLevel, errorMessage, statusNotice, toggleSession, askQuestion } =
@@ -61,20 +53,20 @@ export default function Hero() {
           >
             <div className="inline-flex items-center gap-2.5 rounded-full border border-border bg-card/80 px-3.5 py-1.5 text-xs font-medium text-muted-foreground">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-              <span>Working as an AI Engineer &amp; Full-Stack Developer · Abu Dhabi, UAE</span>
+              <span>{PORTFOLIO_OWNER.statusBadge}</span>
             </div>
 
             <div className="space-y-4">
               <h1 className="text-4xl sm:text-5xl md:text-[3.5rem] font-bold tracking-[-0.035em] leading-[1.05] text-foreground">
-                Mishal Muhammed TM
+                {PORTFOLIO_OWNER.name}
               </h1>
               <p className="text-lg md:text-xl font-normal text-muted-foreground tracking-tight">
-                AI &amp; Data Science Engineer building computer vision, RAG, and production web systems.
+                {PORTFOLIO_OWNER.heroTitle}
               </p>
             </div>
 
             <p className="text-[15px] text-muted-foreground/90 max-w-lg leading-relaxed">
-              Artificial Intelligence and Data Science graduate focused on structured, user-centered AI applications—spanning multimodal retrieval, explainable NLP, and real-time computer vision.
+              {PORTFOLIO_OWNER.heroBio}
             </p>
 
             {/* CTA Buttons */}
@@ -218,7 +210,7 @@ export default function Hero() {
 
             {/* Core Capabilities */}
             <div className="flex flex-wrap items-center justify-center gap-2">
-              {techStack.map((tech) => (
+              {HERO_TECH_STACK.map((tech) => (
                 <span
                   key={tech}
                   className="rounded-md border border-border bg-card/70 px-3 py-1.5 font-mono text-xs text-muted-foreground transition-colors hover:border-foreground/25 hover:text-foreground"

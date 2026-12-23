@@ -1,8 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  PORTFOLIO_AGENT_SYSTEM_PROMPT,
+  buildPortfolioAgentSystemPrompt,
   PORTFOLIO_NAVIGATION_TOOLS,
 } from "@/lib/portfolioAgentPrompt";
+import {
+  getPortfolioSection,
+  isPortfolioDataSection,
+  searchPortfolioContent,
+} from "@/lib/portfolioKnowledgeBase";
 import {
   detectPortfolioSectionFromText,
   focusPortfolioSection,
@@ -351,6 +356,7 @@ export function useGeminiVoiceAgent() {
       }, 250);
 
       socket.onopen = () => {
+        const liveSystemPrompt = buildPortfolioAgentSystemPrompt();
         socket.send(
           JSON.stringify({
             setup: {
@@ -367,7 +373,7 @@ export function useGeminiVoiceAgent() {
                 },
               },
               systemInstruction: {
-                parts: [{ text: PORTFOLIO_AGENT_SYSTEM_PROMPT }],
+                parts: [{ text: liveSystemPrompt }],
               },
               inputAudioTranscription: {},
               outputAudioTranscription: {},
@@ -401,7 +407,42 @@ export function useGeminiVoiceAgent() {
         }
 
         if (payload.toolCall?.functionCalls?.length) {
+          lastSpeechTimeRef.current = Date.now();
           const functionResponses = payload.toolCall.functionCalls.map((call) => {
+            if (call.name === "search_portfolio_content") {
+              const query = typeof call.args?.query === "string" ? call.args.query : "";
+              const result = query.trim()
+                ? searchPortfolioContent(query)
+                : {
+                    matched: false,
+                    query,
+                    results: [],
+                    note: "Empty search query provided.",
+                  };
+              return {
+                id: call.id,
+                name: call.name,
+                response: result,
+              };
+            }
+
+            if (call.name === "get_portfolio_section") {
+              const section = call.args?.section;
+              const result = isPortfolioDataSection(section)
+                ? getPortfolioSection(section)
+                : {
+                    found: false,
+                    section,
+                    content: "",
+                    note: "Unknown portfolio section requested.",
+                  };
+              return {
+                id: call.id,
+                name: call.name,
+                response: result,
+              };
+            }
+
             if (call.name === "navigate_to_section") {
               const section = call.args?.section;
               const highlighted = isPortfolioSection(section)
@@ -452,6 +493,7 @@ export function useGeminiVoiceAgent() {
 
         const inputChunk = payload.serverContent?.inputTranscription?.text;
         if (inputChunk) {
+          lastSpeechTimeRef.current = Date.now();
           inputTranscriptBufferRef.current = `${inputTranscriptBufferRef.current} ${inputChunk}`.trim();
           if (isStopIntentText(inputTranscriptBufferRef.current)) {
             pendingAutoStopRef.current = true;

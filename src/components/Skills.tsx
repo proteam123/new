@@ -1,48 +1,28 @@
 import { useState, useEffect } from "react";
 import { Code, Globe, Brain, Wrench, Database, Layers, Lightbulb, MessageSquare, X } from "lucide-react";
+import {
+  CERTIFICATIONS_LIST,
+  EDUCATION_INFO,
+  SKILL_CATEGORIES,
+  SPOKEN_LANGUAGES,
+  type SkillIconName,
+} from "@/data/portfolioData";
 
-const skillCategories = [
-  {
-    category: "Programming Languages",
-    icon: Code,
-    skills: ["Python", "Java", "JavaScript", "SQL", "HTML", "CSS"],
-  },
-  {
-    category: "Web Development",
-    icon: Globe,
-    skills: ["Frontend Development", "Backend Development", "REST APIs", "FastAPI", "Responsive Web Design"],
-  },
-  {
-    category: "AI & Machine Learning",
-    icon: Brain,
-    skills: ["Machine Learning", "Deep Learning", "Computer Vision", "Natural Language Processing", "Explainable AI (XAI)"],
-  },
-  {
-    category: "Tools & Technologies",
-    icon: Wrench,
-    skills: ["Git", "GitHub", "Chrome Extensions", "Chart.js", "VS Code", "Linux"],
-  },
-  {
-    category: "Database & Data",
-    icon: Database,
-    skills: ["MySQL", "Database Design", "Data Processing", "Data Analysis"],
-  },
-  {
-    category: "Software Development",
-    icon: Layers,
-    skills: ["Object-Oriented Programming", "API Integration", "System Design", "Testing & Debugging"],
-  },
-  {
-    category: "Professional Skills",
-    icon: Lightbulb,
-    skills: ["Problem Solving", "Analytical Thinking", "Team Collaboration", "Leadership", "Time Management", "Adaptability"],
-  },
-  {
-    category: "Communication",
-    icon: MessageSquare,
-    skills: ["Technical Documentation", "Presentation Skills", "Public Speaking", "Active Listening"],
-  },
-];
+const SKILL_ICONS: Record<SkillIconName, typeof Code> = {
+  Code,
+  Globe,
+  Brain,
+  Wrench,
+  Database,
+  Layers,
+  Lightbulb,
+  MessageSquare,
+};
+
+const skillCategories = SKILL_CATEGORIES.map((category) => ({
+  ...category,
+  icon: SKILL_ICONS[category.iconName],
+}));
 
 export default function Skills() {
   const [isOpen, setIsOpen] = useState(false);
@@ -159,9 +139,9 @@ export default function Skills() {
           <div id="education" className="space-y-4" style={{ animation: "slideUp 0.8s ease-out 0.3s both" }}>
             <h4 className="text-lg font-semibold text-foreground">Education</h4>
             <div className="p-4 rounded-lg bg-card border border-border hover:border-accent/30 hover:shadow-lg hover:shadow-accent/10 transition-all duration-300">
-              <p className="font-semibold text-foreground">B.Tech in Artificial Intelligence and Data Science</p>
-              <p className="text-sm text-muted-foreground">MES College of Engineering, Malappuram, Kerala</p>
-              <p className="text-sm text-accent">October 2022 – May 2026</p>
+              <p className="font-semibold text-foreground">{EDUCATION_INFO.degree}</p>
+              <p className="text-sm text-muted-foreground">{EDUCATION_INFO.institution}</p>
+              <p className="text-sm text-accent">{EDUCATION_INFO.period}</p>
             </div>
           </div>
 
@@ -169,15 +149,7 @@ export default function Skills() {
           <div id="certifications" className="space-y-4" style={{ animation: "slideUp 0.8s ease-out 0.4s both" }}>
             <h4 className="text-lg font-semibold text-foreground">Certifications & Courses</h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {[
-                "1 Million Prompters – Dubai Future Foundation (2026)",
-                "Deloitte Data Analytics Job Simulation – Forage",
-                "DATACOM Partnering with AI in the Workplace Job Simulation – Forage",
-                "Accessing Hadoop Data Using Hive – IBM Cognitive Class",
-                "R Programming for Beginners – Simplilearn SkillUp (2024)",
-                "Cyber Security and Ethical Hacking Internship - TECHMAGHI",
-                "AI/ML Internship – OutriX",
-              ].map((cert, idx) => (
+              {CERTIFICATIONS_LIST.map((cert, idx) => (
                 <div
                   key={cert}
                   className="p-4 rounded-lg bg-card border border-border hover:border-accent/30 hover:shadow-lg hover:shadow-accent/10 transition-all duration-300 hover:-translate-y-1 active:scale-95"
@@ -193,11 +165,7 @@ export default function Skills() {
           <div className="space-y-4" style={{ animation: "slideUp 0.8s ease-out 0.5s both" }}>
             <h4 className="text-lg font-semibold text-foreground">Languages</h4>
             <div className="flex flex-wrap gap-3">
-              {[
-                { lang: "English", level: "Advanced" },
-                { lang: "Malayalam", level: "Advanced" },
-                { lang: "Hindi", level: "Beginner" },
-              ].map((item, idx) => (
+              {SPOKEN_LANGUAGES.map((item, idx) => (
                 <div
                   key={item.lang}
                   className="px-4 py-2 rounded-full bg-card border border-border hover:border-accent hover:bg-accent/5 transition-all duration-300 hover:shadow-lg hover:shadow-accent/10 active:scale-95"

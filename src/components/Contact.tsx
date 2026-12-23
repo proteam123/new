@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { CONTACT_INFO } from "@/data/portfolioData";
 
 export default function Contact() {
   const [formData, setFormData] = useState({
@@ -32,8 +33,8 @@ export default function Contact() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
 
-  const resumePath = "/Mishal_Muhammed_Resume.docx";
-  const cvPath = "/Mishal_UAE_CV.docx";
+  const resumePath = CONTACT_INFO.resumePath;
+  const cvPath = CONTACT_INFO.cvPath;
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -43,7 +44,7 @@ export default function Contact() {
   };
 
   const handleCopyEmail = () => {
-    navigator.clipboard.writeText("mishalmuhammed77104.8@gmail.com");
+    navigator.clipboard.writeText(CONTACT_INFO.email);
     setCopiedEmail(true);
     toast.success("Email address copied to clipboard!");
     setTimeout(() => setCopiedEmail(false), 3000);
@@ -76,7 +77,7 @@ export default function Contact() {
 
     const mailBody = `Hi Mishal,\n\n${message}\n\nBest regards,\n${name}\nEmail: ${email}`;
 
-    const mailtoUrl = `mailto:mishalmuhammed77104.8@gmail.com?subject=${encodeURIComponent(
+    const mailtoUrl = `mailto:${CONTACT_INFO.email}?subject=${encodeURIComponent(
       mailSubject
     )}&body=${encodeURIComponent(mailBody)}`;
 
@@ -218,10 +219,10 @@ export default function Contact() {
                       <div>
                         <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Email</p>
                         <a
-                          href="mailto:mishalmuhammed77104.8@gmail.com"
+                          href={`mailto:${CONTACT_INFO.email}`}
                           className="text-sm font-semibold text-foreground group-hover:text-accent transition-colors break-all"
                         >
-                          mishalmuhammed77104.8@gmail.com
+                          {CONTACT_INFO.email}
                         </a>
                       </div>
                     </div>
@@ -238,7 +239,7 @@ export default function Contact() {
 
                 {/* Phone Item */}
                 <a
-                  href="tel:+919072275932"
+                  href={CONTACT_INFO.phoneHref}
                   className="flex items-center gap-3 p-4 rounded-xl bg-background border border-border/80 hover:border-accent/50 hover:bg-accent/5 transition-all duration-200 group"
                 >
                   <div className="w-10 h-10 rounded-lg bg-accent/10 border border-accent/20 flex items-center justify-center shrink-0">
@@ -247,7 +248,7 @@ export default function Contact() {
                   <div>
                     <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Phone</p>
                     <p className="text-sm font-semibold text-foreground group-hover:text-accent transition-colors">
-                      +91 90722 75932
+                      {CONTACT_INFO.phone}
                     </p>
                   </div>
                 </a>
@@ -259,7 +260,7 @@ export default function Contact() {
                   </div>
                   <div>
                     <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Location</p>
-                    <p className="text-sm font-semibold text-foreground">Kerala, India</p>
+                    <p className="text-sm font-semibold text-foreground">{CONTACT_INFO.location}</p>
                   </div>
                 </div>
               </div>
@@ -276,7 +277,7 @@ export default function Contact() {
                   <h3 className="text-xl font-bold text-foreground">Resume</h3>
                 </div>
                 <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-accent/10 border border-accent/20 text-accent">
-                  Mishal_Muhammed_Resume.docx
+                  {CONTACT_INFO.resumeFileName}
                 </span>
               </div>
               
@@ -333,7 +334,7 @@ export default function Contact() {
                 <h3 className="text-sm font-semibold text-foreground uppercase tracking-wider">Social Links</h3>
                 <div className="flex gap-2">
                   <a
-                    href="https://github.com/proteam123"
+                    href={CONTACT_INFO.githubUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="p-2.5 rounded-xl bg-background border border-border/80 hover:border-accent hover:bg-accent/10 transition-all duration-200 group"
@@ -342,7 +343,7 @@ export default function Contact() {
                     <Github className="w-5 h-5 text-accent group-hover:scale-110 transition-transform" />
                   </a>
                   <a
-                    href="https://linkedin.com/in/mishal-muhammed-a50797353"
+                    href={CONTACT_INFO.linkedinUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="p-2.5 rounded-xl bg-background border border-border/80 hover:border-accent hover:bg-accent/10 transition-all duration-200 group"
