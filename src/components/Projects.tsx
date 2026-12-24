@@ -120,13 +120,13 @@ export default function Projects() {
         </div>
 
         {viewMode === "showcase" ? (
-          <div className="space-y-16">
-            <div className="relative h-[470px] w-full overflow-hidden rounded-[28px] border border-border bg-secondary/70 shadow-inner md:h-[530px]">
+          <div className="space-y-12 md:space-y-16">
+            <div className="relative h-[390px] w-full overflow-hidden rounded-[28px] border border-border bg-secondary/70 shadow-inner sm:h-[450px] md:h-[530px]">
               <FlexCarousel
                 items={carouselItems}
                 preset="liquid"
                 intro="rise"
-                cardHeight={0.5}
+                cardHeight={0.48}
                 gap={14}
                 squeeze={0.2}
                 focusOnClick={false}
@@ -155,7 +155,7 @@ export default function Projects() {
                 </p>
               </div>
 
-              <div className="relative h-[540px] w-full md:h-[600px]">
+              <div className="relative h-[430px] w-full sm:h-[500px] md:h-[600px]">
                 <WorksWheel
                   items={filteredProjects}
                   label="WORKS '26"

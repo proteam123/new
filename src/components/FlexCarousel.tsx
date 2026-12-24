@@ -376,6 +376,7 @@ const FlexCarousel = ({
   const [active, setActive] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [focusOpen, setFocusOpen] = useState(false);
+  const [webglFallback, setWebglFallback] = useState(false);
 
   const base = BEND_PRESETS[preset] || BEND_PRESETS.liquid;
   const pick = <K extends keyof PresetValues>(value: PresetValues[K] | undefined, key: K): PresetValues[K] =>
@@ -430,6 +431,7 @@ const FlexCarousel = ({
     const gl = renderer.gl;
     if (!renderer.isWebgl2) {
       gl.getExtension('WEBGL_lose_context')?.loseContext();
+      setWebglFallback(true);
       return undefined;
     }
     gl.clearColor(0, 0, 0, 0);
@@ -1321,6 +1323,27 @@ const FlexCarousel = ({
 
   const current = list[active] || list[0];
   const label = current ? current.title || current.alt || `Image ${active + 1}` : '';
+
+  if (webglFallback) {
+    return (
+      <div className={`flex h-full w-full items-center gap-4 overflow-x-auto px-4 py-6 snap-x snap-mandatory ${className}`.trim()}>
+        {list.map((item, idx) => (
+          <button
+            key={`${item.title || item.src}-${idx}`}
+            type="button"
+            onClick={() => onSelect?.(idx, item)}
+            className="flex h-full w-[82%] shrink-0 snap-center flex-col overflow-hidden rounded-2xl border border-border bg-card text-left shadow-md"
+          >
+            <img src={item.src} alt={item.alt || item.title || ''} className="h-[72%] w-full object-cover" />
+            <div className="p-3">
+              <div className="truncate text-sm font-bold text-foreground">{item.title || item.alt}</div>
+              {item.subtitle && <div className="truncate text-xs text-muted-foreground">{item.subtitle}</div>}
+            </div>
+          </button>
+        ))}
+      </div>
+    );
+  }
 
   return (
     <div

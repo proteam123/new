@@ -73,7 +73,7 @@ export default function Hero({ titleActive }: HeroProps) {
       <div className="relative z-0 mb-2 w-full select-none text-center md:mb-0">
         <h1
           id="hero-title"
-          className={`hero-title-reveal text-[8.4vw] font-extrabold uppercase leading-[0.88] tracking-tight sm:text-[7vw] md:text-[5.2rem] lg:text-[6.8rem] ${
+          className={`hero-title-reveal text-[7.2vw] font-extrabold uppercase leading-[0.9] tracking-tight sm:text-[6.8vw] md:text-[5.2rem] lg:text-[6.8rem] ${
             titleActive ? "hero-title-active" : ""
           }`}
         >
@@ -129,13 +129,15 @@ export default function Hero({ titleActive }: HeroProps) {
           id="voice-stage"
           className="order-1 relative z-10 flex flex-col items-center justify-center md:order-2 md:col-span-6"
         >
-          <div className="relative h-[290px] w-full max-w-[380px] sm:h-[325px] md:h-[365px]">
-            <AnimatedGlobe agentState={agentState} audioLevel={audioLevel} />
+          <div className="relative flex w-full max-w-[380px] flex-col items-center">
+            <div className="relative h-[250px] w-full sm:h-[295px] md:h-[330px]">
+              <AnimatedGlobe agentState={agentState} audioLevel={audioLevel} />
+            </div>
 
-            {/* Floating Voice Control Pill at Base of Globe */}
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex flex-col items-center gap-2 px-4">
+            {/* Floating Voice Control Pill Directly Below Globe */}
+            <div className="relative z-20 -mt-2 flex w-full flex-col items-center gap-2 px-4">
               {showQuestions && (
-                <div className="pointer-events-auto w-full max-w-xs rounded-2xl border border-border bg-card/95 p-2.5 shadow-2xl backdrop-blur-md">
+                <div className="pointer-events-auto absolute bottom-12 z-30 w-full max-w-xs rounded-2xl border border-border bg-card/95 p-2.5 shadow-2xl backdrop-blur-md">
                   <p className="px-2.5 pb-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-accent">
                     Ask About Mishal
                   </p>

@@ -63,6 +63,7 @@ export default function WorksWheel({
   const [indexFontSize, setIndexFontSize] = useState(14);
   const targetRef = useRef(1);
   const activeRef = useRef(0);
+  const wasDraggingRef = useRef(false);
 
   const count = items.length;
   const last = Math.max(0, count - 1);
@@ -100,17 +101,20 @@ export default function WorksWheel({
     const measure = () => {
       const h = stageEl.offsetHeight || 560;
       const w = stageEl.offsetWidth || 1000;
-      const cardH = clamp(h * CARD_H, 160, w * CARD_MAX_W / CARD_RATIO);
-      const cardW = cardH * CARD_RATIO;
+      const isNarrow = w < 640;
+      const cardW = isNarrow
+        ? clamp(w * 0.78, 210, 300)
+        : clamp(h * CARD_H, 160, (w * CARD_MAX_W) / CARD_RATIO) * CARD_RATIO;
+      const cardH = cardW / CARD_RATIO;
       const ringR = cardH * RING_R;
       const ringScale = clamp(1.3 / count, 0.25, 0.48);
       const drumR = cardH * DRUM;
-      const bow = cardH * BOW;
+      const bow = isNarrow ? 0 : cardH * BOW;
       const lensPx = cardH * LENS;
       currentMetrics = { cardW, cardH, ringR, ringScale, drumR, bow, lensPx };
 
       stageEl.style.perspective = `${lensPx}px`;
-      titleEl.style.fontSize = `${Math.max(18, h * TITLE_RATIO * 0.65)}px`;
+      titleEl.style.fontSize = `${Math.max(isNarrow ? 16 : 18, h * TITLE_RATIO * (isNarrow ? 0.46 : 0.65))}px`;
       labelEl.style.fontSize = `${Math.max(18, h * TITLE_RATIO * 0.72)}px`;
       setIndexFontSize(Math.max(11, Math.round(h * INDEX_RATIO * 0.62)));
 
@@ -159,17 +163,27 @@ export default function WorksWheel({
 
     const onPointerDown = (e: PointerEvent) => {
       if (e.button > 0) return;
+      const target = e.target instanceof Element ? e.target : null;
+      const insideWheelCards = Boolean(
+        target && wheelRef.current?.contains(target) && target.closest("button"),
+      );
+      if (!insideWheelCards) return;
+
       dragging = true;
       dragBase = targetRef.current;
       dragOrigin = e.clientY;
       dragMoved = false;
+      wasDraggingRef.current = false;
       window.clearTimeout(settlingTimer);
     };
 
     const onPointerMove = (e: PointerEvent) => {
       if (!dragging) return;
       const dy = dragOrigin - e.clientY;
-      if (Math.abs(dy) > 6) dragMoved = true;
+      if (Math.abs(dy) > 6) {
+        dragMoved = true;
+        wasDraggingRef.current = true;
+      }
       targetRef.current = clamp(dragBase + dy / DRAG_UNITS, 0, last + 1);
     };
 
@@ -178,6 +192,9 @@ export default function WorksWheel({
       dragging = false;
       if (dragMoved) {
         targetRef.current = clamp(Math.round(targetRef.current), 0, last + 1);
+        window.setTimeout(() => {
+          wasDraggingRef.current = false;
+        }, 80);
       }
     };
 
@@ -300,6 +317,7 @@ export default function WorksWheel({
                 }}
                 type="button"
                 onClick={() => {
+                  if (wasDraggingRef.current) return;
                   if (isFront) {
                     onSelectRef.current(project);
                   } else {
@@ -307,7 +325,7 @@ export default function WorksWheel({
                   }
                 }}
                 aria-label={`Inspect ${project.title}`}
-                className="pointer-events-auto absolute left-1/2 top-1/2 block origin-center focus:outline-none"
+                className="pointer-events-auto absolute left-1/2 top-1/2 block origin-center touch-pan-x focus:outline-none"
                 style={{ transformStyle: "preserve-3d" }}
               >
                 <div className="h-full w-full overflow-hidden rounded-2xl border border-border/80 bg-[#0D0D0D] shadow-2xl transition-shadow hover:shadow-black/30">
@@ -350,16 +368,16 @@ export default function WorksWheel({
       </div>
 
       {/* Bottom Controls Bar */}
-      <div className="flex items-center justify-between border-t border-border bg-background/80 px-6 py-3.5 backdrop-blur-sm">
+      <div className="flex items-center justify-between gap-2 border-t border-border bg-background/80 px-4 py-3 backdrop-blur-sm sm:px-6 sm:py-3.5">
         <span className="font-mono text-xs font-semibold tabular-nums text-muted-foreground">
           {String(activeIndex + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
         </span>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
           <button
             type="button"
             onClick={() => goTo(Math.round(targetRef.current) - 1)}
-            className="rounded-full border border-border bg-card px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-foreground transition hover:border-foreground"
+            className="rounded-full border border-border bg-card px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-foreground transition hover:border-foreground sm:px-4 sm:text-[11px]"
           >
             Prev
           </button>
@@ -368,14 +386,14 @@ export default function WorksWheel({
             onClick={() => {
               if (activeItem) onSelectRef.current(activeItem);
             }}
-            className="rounded-full bg-foreground px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-background transition hover:opacity-85"
+            className="rounded-full bg-foreground px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-background transition hover:opacity-85 sm:px-4 sm:text-[11px]"
           >
             Inspect
           </button>
           <button
             type="button"
             onClick={() => goTo(Math.round(targetRef.current) + 1)}
-            className="rounded-full border border-border bg-card px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-foreground transition hover:border-foreground"
+            className="rounded-full border border-border bg-card px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-foreground transition hover:border-foreground sm:px-4 sm:text-[11px]"
           >
             Next
           </button>

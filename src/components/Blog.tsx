@@ -121,7 +121,32 @@ export default function Blog() {
   useEffect(() => {
     if (isStaticStack) {
       if (stageRef.current) stageRef.current.style.transform = "none";
-      return;
+
+      const panels = TIMELINE_CHAPTERS.map((_, idx) =>
+        document.getElementById(`exp-panel-${idx}`),
+      ).filter((el): el is HTMLElement => Boolean(el));
+
+      if (!panels.length) return;
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              const idx = panels.indexOf(entry.target as HTMLElement);
+              if (idx >= 0) {
+                setActiveIndex(idx);
+                if (progressBarRef.current) {
+                  progressBarRef.current.style.width = `${(((idx + 1) / panels.length) * 100).toFixed(0)}%`;
+                }
+              }
+            }
+          }
+        },
+        { rootMargin: "-35% 0px -45% 0px" },
+      );
+
+      panels.forEach((panel) => observer.observe(panel));
+      return () => observer.disconnect();
     }
 
     const section = sectionRef.current;
@@ -214,6 +239,7 @@ export default function Blog() {
 
   const jumpToChapter = (index: number) => {
     if (isStaticStack) {
+      setActiveIndex(index);
       const el = document.getElementById(`exp-panel-${index}`);
       el?.scrollIntoView({ behavior: "smooth", block: "start" });
       return;
@@ -317,7 +343,7 @@ export default function Blog() {
                 id={`exp-panel-${idx}`}
                 className={`relative flex flex-col justify-center ${
                   isStaticStack
-                    ? "w-full px-6 py-14 sm:px-10"
+                    ? "w-full px-6 py-10 sm:px-10"
                     : "w-[100vw] flex-shrink-0 px-8 md:px-16 lg:px-24"
                 }`}
               >

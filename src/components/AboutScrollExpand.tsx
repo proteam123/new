@@ -18,21 +18,28 @@ export default function AboutScrollExpand() {
   const dateRef = useRef<HTMLParagraphElement>(null);
   const promptRef = useRef<HTMLParagraphElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const [isStaticLayout, setIsStaticLayout] = useState(false);
 
   useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReducedMotion(mq.matches);
-    const onChange = () => setReducedMotion(mq.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
+    const checkLayout = () => {
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      setIsStaticLayout(reduced || window.innerWidth < 768);
+    };
+    checkLayout();
+    window.addEventListener("resize", checkLayout, { passive: true });
+    return () => window.removeEventListener("resize", checkLayout);
   }, []);
 
   useEffect(() => {
     const section = sectionRef.current;
     if (!section) return;
 
-    if (reducedMotion) {
+    if (isStaticLayout) {
+      if (containerRef.current) {
+        containerRef.current.style.width = "100%";
+        containerRef.current.style.height = "auto";
+        containerRef.current.style.borderColor = "rgba(147, 197, 253, 0.2)";
+      }
       if (contentRef.current) {
         contentRef.current.style.opacity = "1";
         contentRef.current.style.pointerEvents = "auto";
@@ -40,6 +47,10 @@ export default function AboutScrollExpand() {
       }
       if (blurLayerRef.current) {
         blurLayerRef.current.style.opacity = "0";
+        blurLayerRef.current.style.visibility = "hidden";
+      }
+      if (bgRef.current) {
+        bgRef.current.style.opacity = "1";
       }
       return;
     }
@@ -48,9 +59,8 @@ export default function AboutScrollExpand() {
     let rafId = 0;
 
     const applyFrame = (progress: number) => {
-      const isMobile = window.innerWidth < 768;
-      const startW = isMobile ? 280 : 320;
-      const startH = isMobile ? 360 : 410;
+      const startW = 320;
+      const startH = 410;
 
       const maxWByViewport = window.innerWidth * 0.94;
       const maxWByHeight = window.innerHeight * 0.84 * ASPECT_RATIO;
@@ -59,7 +69,7 @@ export default function AboutScrollExpand() {
 
       const currentW = startW + progress * (endW - startW);
       const currentH = startH + progress * (endH - startH);
-      const textTranslateX = (progress * (isMobile ? 160 : 140)).toFixed(1);
+      const textTranslateX = (progress * 140).toFixed(1);
 
       if (blurLayerRef.current) {
         if (progress < 0.45) {
@@ -146,7 +156,7 @@ export default function AboutScrollExpand() {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
-  }, [reducedMotion]);
+  }, [isStaticLayout]);
 
   return (
     <section
@@ -154,11 +164,11 @@ export default function AboutScrollExpand() {
       data-purpose="about-scroll-expand"
       ref={sectionRef}
       className="relative w-full bg-[#080B14] text-white"
-      style={{ minHeight: reducedMotion ? "auto" : "195vh" }}
+      style={{ minHeight: isStaticLayout ? "auto" : "195vh" }}
     >
       <div
         className={`${
-          reducedMotion ? "relative py-16" : "sticky top-0 h-[100dvh]"
+          isStaticLayout ? "relative py-14" : "sticky top-0 h-[100dvh]"
         } z-10 flex w-full flex-col items-center justify-center overflow-hidden`}
       >
         {/* Procedural Carbon-Indigo Backdrop */}
@@ -181,20 +191,30 @@ export default function AboutScrollExpand() {
           />
         </div>
 
-        <div className="relative z-10 mx-auto flex h-full w-full max-w-[1400px] flex-col items-center justify-center px-4">
+        <div className="relative z-10 mx-auto flex h-full w-full max-w-[1400px] flex-col items-center justify-center px-5 md:px-4">
+          {isStaticLayout && (
+            <div className="mb-6 w-full text-left">
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-blue-400">
+                ABOUT ME
+              </span>
+              <h2 className="mt-1 text-3xl font-black uppercase tracking-tight text-white">
+                BACKGROUND &amp; VISION
+              </h2>
+            </div>
+          )}
+
           {/* Expanding Monochrome Media Stage */}
           <div
             ref={containerRef}
             className="relative overflow-hidden rounded-2xl bg-[#070709] shadow-2xl"
             style={{
-              width: reducedMotion ? "min(94vw, 1180px)" : "320px",
-              height: reducedMotion ? "auto" : "410px",
-              minHeight: reducedMotion ? "520px" : undefined,
-              maxWidth: "95vw",
-              maxHeight: reducedMotion ? "none" : "86vh",
-              border: "1px solid rgba(255,255,255,0.3)",
+              width: isStaticLayout ? "100%" : "320px",
+              height: isStaticLayout ? "auto" : "410px",
+              maxWidth: isStaticLayout ? "100%" : "95vw",
+              maxHeight: isStaticLayout ? "none" : "86vh",
+              border: "1px solid rgba(255,255,255,0.25)",
               boxShadow: "0 25px 60px -15px rgba(0, 0, 0, 0.9)",
-              willChange: "width, height",
+              willChange: isStaticLayout ? "auto" : "width, height",
             }}
           >
             {/* Procedural Geometric Spotlight Artwork */}
@@ -229,7 +249,7 @@ export default function AboutScrollExpand() {
               ref={blurLayerRef}
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 rounded-xl bg-black/40 backdrop-blur-xl"
-              style={{ opacity: reducedMotion ? 0 : 1, willChange: "opacity" }}
+              style={{ opacity: isStaticLayout ? 0 : 1, willChange: "opacity" }}
             />
 
             {/* Gradient overlay */}
@@ -238,13 +258,16 @@ export default function AboutScrollExpand() {
               className="pointer-events-none absolute inset-0 rounded-xl bg-gradient-to-b from-black/75 via-transparent to-black/85"
             />
 
-            {/* Perimeter Editorial Content (Unveiled on Full Expand) */}
+            {/* Perimeter Editorial Content */}
             <div
               ref={contentRef}
               className={`${
-                reducedMotion ? "relative" : "absolute inset-0"
-              } z-20 flex flex-col justify-between p-6 opacity-0 transition-all duration-300 sm:p-8 md:p-10`}
-              style={{ pointerEvents: "none", transform: "translateY(14px)" }}
+                isStaticLayout ? "relative opacity-100" : "absolute inset-0 opacity-0"
+              } z-20 flex flex-col justify-between gap-6 p-6 transition-all duration-300 sm:p-8 md:p-10`}
+              style={{
+                pointerEvents: isStaticLayout ? "auto" : "none",
+                transform: isStaticLayout ? "none" : "translateY(14px)",
+              }}
             >
               {/* Top Perimeter */}
               <div className="flex flex-col justify-between gap-2 border-b border-white/15 pb-4 sm:flex-row sm:items-baseline">
@@ -256,14 +279,14 @@ export default function AboutScrollExpand() {
                 </span>
               </div>
 
-              {/* Center Zone: Key Achievements & Degree Overview */}
-              <div className="my-auto grid grid-cols-1 gap-4 py-6 sm:grid-cols-3">
+              {/* Center Zone: Key Achievements */}
+              <div className="my-auto grid grid-cols-1 gap-3.5 py-2 sm:grid-cols-3 md:gap-4 md:py-6">
                 {KEY_ACHIEVEMENTS.map((item) => (
                   <div
                     key={item.title}
-                    className="rounded-2xl border border-white/12 bg-white/[0.03] p-5 backdrop-blur-sm"
+                    className="rounded-2xl border border-white/12 bg-white/[0.04] p-4 backdrop-blur-sm md:p-5"
                   >
-                    <div className="text-3xl font-black tracking-tight text-white md:text-4xl">
+                    <div className="text-2xl font-black tracking-tight text-white sm:text-3xl md:text-4xl">
                       {item.value}
                     </div>
                     <div className="mt-1 text-xs font-bold uppercase tracking-wider text-neutral-200">
@@ -277,11 +300,11 @@ export default function AboutScrollExpand() {
               {/* Bottom Perimeter */}
               <div className="flex flex-col justify-between gap-5 border-t border-white/15 pt-4 md:flex-row md:items-end">
                 <div className="max-w-2xl space-y-2.5">
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-neutral-300">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-blue-300">
                       {EDUCATION_INFO.degree}
                     </span>
-                    <div className="h-px w-5 bg-white/20" />
+                    <span className="text-white/25">•</span>
                     <span className="font-mono text-[10px] uppercase tracking-wider text-neutral-400">
                       {SPOKEN_LANGUAGES.map((l) => `${l.lang} (${l.level})`).join(" • ")}
                     </span>
@@ -291,7 +314,7 @@ export default function AboutScrollExpand() {
                   </p>
                 </div>
 
-                <div className="flex shrink-0 items-center gap-3">
+                <div className="flex flex-wrap shrink-0 items-center gap-3">
                   <a
                     href="#contact"
                     className="pointer-events-auto inline-flex items-center gap-2 rounded-full bg-blue-600 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-blue-500"
@@ -309,8 +332,8 @@ export default function AboutScrollExpand() {
               </div>
             </div>
 
-            {/* Closed Card Subtitle Labels */}
-            {!reducedMotion && (
+            {/* Closed Card Subtitle Labels (Desktop Scroll Stage Only) */}
+            {!isStaticLayout && (
               <div className="pointer-events-none absolute inset-x-0 bottom-6 z-10 flex flex-col items-center text-center">
                 <p
                   ref={dateRef}
@@ -328,8 +351,8 @@ export default function AboutScrollExpand() {
             )}
           </div>
 
-          {/* Splitting Title Overlay */}
-          {!reducedMotion && (
+          {/* Splitting Title Overlay (Desktop Scroll Stage Only) */}
+          {!isStaticLayout && (
             <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 text-center">
               <h2
                 ref={titleFirstRef}

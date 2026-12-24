@@ -55,8 +55,25 @@
 }
 
 .flex-carousel__subtitle {
+  max-width: 90vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-weight: 400;
   opacity: 0.65;
+}
+
+@media (max-width: 640px) {
+  .flex-carousel__caption {
+    top: calc(50% + var(--flex-carousel-half) * var(--flex-carousel-lift, 1) + 14px);
+    gap: 4px;
+  }
+  .flex-carousel__title {
+    font-size: 13px;
+  }
+  .flex-carousel__subtitle {
+    font-size: 11px;
+  }
 }
 
 .flex-carousel__count {
