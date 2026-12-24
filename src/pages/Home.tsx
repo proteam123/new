@@ -1,31 +1,32 @@
+import { useCallback, useState } from "react";
+import EchoPreloader from "@/components/EchoPreloader";
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
+import AboutScrollExpand from "@/components/AboutScrollExpand";
+import Blog from "@/components/Blog";
 import Projects from "@/components/Projects";
 import Skills from "@/components/Skills";
-import Blog from "@/components/Blog";
 import Contact from "@/components/Contact";
-import InteractiveBackground from "@/components/InteractiveBackground";
 
 export default function Home() {
+  const [heroReady, setHeroReady] = useState(false);
+
+  const handleLoaderComplete = useCallback(() => {
+    setHeroReady(true);
+  }, []);
+
   return (
-    <div className="relative min-h-screen flex flex-col">
-      <InteractiveBackground />
+    <div className="relative flex min-h-screen flex-col bg-background text-foreground">
+      <EchoPreloader onComplete={handleLoaderComplete} />
       <Header />
-      <main className="relative z-10 flex-1">
-        <Hero />
+      <div className="flex-1">
+        <Hero titleActive={heroReady} />
+        <AboutScrollExpand />
+        <Blog />
         <Projects />
         <Skills />
-        <Blog />
         <Contact />
-      </main>
-      <footer className="relative z-10 border-t border-border/60 bg-background/60 backdrop-blur-md py-6">
-        <div className="container flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground">
-          <p>© {new Date().getFullYear()} Mishal Muhammed TM. Built with React, TypeScript &amp; Gemini Live.</p>
-          <a href="#hero" className="text-accent hover:underline">
-            Back to top ↑
-          </a>
-        </div>
-      </footer>
+      </div>
     </div>
   );
 }

@@ -1,28 +1,23 @@
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import { useEffect, useState } from "react";
 import {
-  Download,
-  Eye,
-  Mail,
-  Phone,
-  MapPin,
-  Github,
-  Linkedin,
-  Send,
   CheckCircle2,
   Copy,
-  ExternalLink,
-  User,
-  Tag,
-  MessageSquare,
-  FileText
+  Download,
+  Eye,
+  FileText,
+  Mail,
+  MapPin,
+  Phone,
+  Send,
+  X,
 } from "lucide-react";
-import { useState } from "react";
 import { toast } from "sonner";
-import { CONTACT_INFO } from "@/data/portfolioData";
+import { CONTACT_INFO, PORTFOLIO_OWNER } from "@/data/portfolioData";
 
 export default function Contact() {
+  const [modalOpen, setModalOpen] = useState(false);
+  const [copiedEmail, setCopiedEmail] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -30,42 +25,44 @@ export default function Contact() {
     message: "",
   });
 
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [copiedEmail, setCopiedEmail] = useState(false);
-
-  const resumePath = CONTACT_INFO.resumePath;
-  const cvPath = CONTACT_INFO.cvPath;
-
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-  };
+  useEffect(() => {
+    if (!modalOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setModalOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [modalOpen]);
 
   const handleCopyEmail = () => {
     navigator.clipboard.writeText(CONTACT_INFO.email);
     setCopiedEmail(true);
     toast.success("Email address copied to clipboard!");
-    setTimeout(() => setCopiedEmail(false), 3000);
+    window.setTimeout(() => setCopiedEmail(false), 3000);
+  };
+
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+  ) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-
     const name = formData.name.trim();
     const email = formData.email.trim();
     const subject = formData.subject.trim();
     const message = formData.message.trim();
 
     if (!name || !email || !message) {
-      toast.error("Please fill in all required fields (Name, Email, Message)");
+      toast.error("Please fill in Name, Email, and Message.");
       return;
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
-      toast.error("Please enter a valid email address");
+      toast.error("Please enter a valid email address.");
       return;
     }
 
@@ -74,313 +71,333 @@ export default function Contact() {
     const mailSubject = subject
       ? `[Portfolio Contact] ${subject}`
       : `Portfolio Inquiry from ${name}`;
-
     const mailBody = `Hi Mishal,\n\n${message}\n\nBest regards,\n${name}\nEmail: ${email}`;
-
     const mailtoUrl = `mailto:${CONTACT_INFO.email}?subject=${encodeURIComponent(
-      mailSubject
+      mailSubject,
     )}&body=${encodeURIComponent(mailBody)}`;
 
-    // Trigger user's email client
     window.location.href = mailtoUrl;
+    toast.success("Opening your email client to send the message!");
 
-    toast.success("Opening email client to send your message!");
-    
-    setTimeout(() => {
+    window.setTimeout(() => {
       setIsSubmitting(false);
+      setModalOpen(false);
       setFormData({ name: "", email: "", subject: "", message: "" });
-    }, 1000);
+    }, 600);
   };
 
   return (
-    <section id="contact" className="relative py-24 border-t border-border/60 bg-muted/20">
-      {/* Background decoration */}
-      <div className="absolute inset-0 opacity-10 pointer-events-none overflow-hidden">
-        <div
-          className="absolute -top-40 -right-40 w-96 h-96 rounded-full bg-accent/20 blur-3xl"
-        />
-        <div
-          className="absolute -bottom-40 -left-40 w-96 h-96 rounded-full bg-primary/20 blur-3xl"
-        />
-      </div>
-
-      <div className="container relative z-10 space-y-12">
-        {/* Section Header */}
-        <div className="space-y-4 max-w-2xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent/10 border border-accent/20 text-accent text-xs font-semibold uppercase tracking-wider">
-            <Mail className="w-3.5 h-3.5" /> Get In Touch
-          </div>
-          <h2 className="text-4xl md:text-5xl font-bold text-foreground tracking-tight">
-            Let's Build Something Together
-          </h2>
-          <p className="text-base md:text-lg text-muted-foreground leading-relaxed">
-            Have a project in mind, an opportunity, or want to collaborate? Reach out via the form below or send me a direct email.
-          </p>
-        </div>
-
-        {/* Contact Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-          {/* Contact Form Card */}
-          <div className="lg:col-span-7 bg-card/90 backdrop-blur-md border border-border/80 rounded-2xl p-6 sm:p-8 shadow-xl space-y-6">
-            <div className="space-y-1">
-              <h3 className="text-xl font-bold text-foreground flex items-center gap-2">
-                <Send className="w-5 h-5 text-accent" /> Send Me a Message
-              </h3>
-              <p className="text-xs text-muted-foreground">
-                Submitting will pre-fill your default email application for instant sending.
-              </p>
-            </div>
-
-            <form onSubmit={handleSubmit} className="space-y-5">
-              <div className="space-y-2">
-                <label htmlFor="name" className="text-sm font-semibold text-foreground flex items-center gap-2">
-                  <User className="w-4 h-4 text-accent" /> Your Name <span className="text-destructive">*</span>
-                </label>
-                <Input
-                  id="name"
-                  name="name"
-                  placeholder="e.g. John Doe"
-                  value={formData.name}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
-
-              <div className="space-y-2">
-                <label htmlFor="email" className="text-sm font-semibold text-foreground flex items-center gap-2">
-                  <Mail className="w-4 h-4 text-accent" /> Your Email Address <span className="text-destructive">*</span>
-                </label>
-                <Input
-                  id="email"
-                  name="email"
-                  type="email"
-                  placeholder="e.g. john@example.com"
-                  value={formData.email}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
-
-              <div className="space-y-2">
-                <label htmlFor="subject" className="text-sm font-semibold text-foreground flex items-center gap-2">
-                  <Tag className="w-4 h-4 text-accent" /> Subject
-                </label>
-                <Input
-                  id="subject"
-                  name="subject"
-                  placeholder="e.g. AI Project Collaboration / Job Opportunity"
-                  value={formData.subject}
-                  onChange={handleChange}
-                />
-              </div>
-
-              <div className="space-y-2">
-                <label htmlFor="message" className="text-sm font-semibold text-foreground flex items-center gap-2">
-                  <MessageSquare className="w-4 h-4 text-accent" /> Message <span className="text-destructive">*</span>
-                </label>
-                <Textarea
-                  id="message"
-                  name="message"
-                  placeholder="Tell me about your project, timeline, or inquiry..."
-                  rows={5}
-                  value={formData.message}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
-
-              <Button
-                type="submit"
-                size="lg"
-                variant="accent"
-                disabled={isSubmitting}
-                className="w-full gap-2 text-base font-semibold shadow-lg hover:shadow-accent/30 transition-all duration-300"
-              >
-                <Send className="w-5 h-5" />
-                {isSubmitting ? "Opening Mail App..." : "Send Message"}
-              </Button>
-            </form>
-          </div>
-
-          {/* Contact Info & Resume Card */}
-          <div className="lg:col-span-5 space-y-6">
-            {/* Contact Methods */}
-            <div className="bg-card/90 backdrop-blur-md border border-border/80 rounded-2xl p-6 shadow-xl space-y-5">
-              <h3 className="text-xl font-bold text-foreground">Contact Information</h3>
-              
-              <div className="space-y-3">
-                {/* Email Item */}
-                <div className="p-4 rounded-xl bg-background border border-border/80 hover:border-accent/50 transition-all duration-200 group">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-lg bg-accent/10 border border-accent/20 flex items-center justify-center shrink-0">
-                        <Mail className="w-5 h-5 text-accent" />
-                      </div>
-                      <div>
-                        <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Email</p>
-                        <a
-                          href={`mailto:${CONTACT_INFO.email}`}
-                          className="text-sm font-semibold text-foreground group-hover:text-accent transition-colors break-all"
-                        >
-                          {CONTACT_INFO.email}
-                        </a>
-                      </div>
-                    </div>
-
-                    <button
-                      onClick={handleCopyEmail}
-                      title="Copy email to clipboard"
-                      className="p-2 rounded-lg bg-card border border-border hover:border-accent hover:text-accent transition-colors shrink-0 text-muted-foreground"
-                    >
-                      {copiedEmail ? <CheckCircle2 className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
-                    </button>
-                  </div>
+    <>
+      {/* Resume, CV & Direct Contact Details Strip */}
+      <section className="mx-auto max-w-[1400px] border-t border-border px-6 py-16 md:px-14">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          {/* Resume & CV Card */}
+          <div
+            id="resume-cv"
+            className="flex flex-col justify-between gap-6 rounded-3xl border border-border bg-card p-7 shadow-sm lg:col-span-6"
+          >
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <FileText className="h-5 w-5 text-foreground" />
+                  <h3 className="text-xl font-black uppercase tracking-tight text-foreground">
+                    RESUME &amp; CV
+                  </h3>
                 </div>
-
-                {/* Phone Item */}
-                <a
-                  href={CONTACT_INFO.phoneHref}
-                  className="flex items-center gap-3 p-4 rounded-xl bg-background border border-border/80 hover:border-accent/50 hover:bg-accent/5 transition-all duration-200 group"
-                >
-                  <div className="w-10 h-10 rounded-lg bg-accent/10 border border-accent/20 flex items-center justify-center shrink-0">
-                    <Phone className="w-5 h-5 text-accent" />
-                  </div>
-                  <div>
-                    <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Phone</p>
-                    <p className="text-sm font-semibold text-foreground group-hover:text-accent transition-colors">
-                      {CONTACT_INFO.phone}
-                    </p>
-                  </div>
-                </a>
-
-                {/* Location Item */}
-                <div className="flex items-center gap-3 p-4 rounded-xl bg-background border border-border/80">
-                  <div className="w-10 h-10 rounded-lg bg-accent/10 border border-accent/20 flex items-center justify-center shrink-0">
-                    <MapPin className="w-5 h-5 text-accent" />
-                  </div>
-                  <div>
-                    <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Location</p>
-                    <p className="text-sm font-semibold text-foreground">{CONTACT_INFO.location}</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Resume Section with BOTH View & Download buttons */}
-            <div
-              id="resume-cv"
-              className="bg-card/90 backdrop-blur-md border border-border/80 rounded-2xl p-6 shadow-xl space-y-4"
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <FileText className="w-5 h-5 text-accent" />
-                  <h3 className="text-xl font-bold text-foreground">Resume</h3>
-                </div>
-                <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-accent/10 border border-accent/20 text-accent">
+                <span className="rounded-full border border-border bg-secondary px-3 py-1 font-mono text-[11px] text-muted-foreground">
                   {CONTACT_INFO.resumeFileName}
                 </span>
               </div>
-              
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                View my updated resume online or download a copy for offline reference.
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                View Mishal&apos;s resume online or download either the standard resume or UAE CV format.
               </p>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-                {/* View Resume Button */}
-                <Button
-                  asChild
-                  variant="outline"
-                  size="default"
-                  className="w-full gap-2 border-accent/40 hover:border-accent text-foreground hover:bg-accent/10"
-                >
-                  <a href={resumePath} target="_blank" rel="noopener noreferrer">
-                    <Eye className="w-4 h-4 text-accent" />
-                    View Resume
-                  </a>
-                </Button>
-
-                {/* Download Resume Button */}
-                <Button
-                  asChild
-                  variant="accent"
-                  size="default"
-                  className="w-full gap-2"
-                >
-                  <a href={resumePath} download="Mishal_Muhammed_Resume.docx">
-                    <Download className="w-4 h-4" />
-                    Download Resume
-                  </a>
-                </Button>
-
-                {/* Download CV Button */}
-                <Button
-                  asChild
-                  variant="accent"
-                  size="default"
-                  className="w-full gap-2"
-                >
-                  <a href={cvPath} download="Mishal_UAE_CV.docx">
-                    <Download className="w-4 h-4" />
-                    Download CV
-                  </a>
-                </Button>
-              </div>
             </div>
 
+            <div className="flex flex-wrap gap-3">
+              <a
+                href={CONTACT_INFO.resumePath}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex flex-1 min-w-[135px] items-center justify-center gap-2 rounded-full border border-border bg-background px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-foreground transition hover:border-foreground"
+              >
+                <Eye className="h-3.5 w-3.5" />
+                <span>View Resume</span>
+              </a>
+              <a
+                href={CONTACT_INFO.resumePath}
+                download={CONTACT_INFO.resumeFileName}
+                className="inline-flex flex-1 min-w-[145px] items-center justify-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-background transition hover:opacity-85"
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span>Download Resume</span>
+              </a>
+              <a
+                href={CONTACT_INFO.cvPath}
+                download={CONTACT_INFO.cvFileName}
+                className="inline-flex flex-1 min-w-[135px] items-center justify-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-background transition hover:opacity-85"
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span>Download CV</span>
+              </a>
+            </div>
+          </div>
 
-            {/* Social Media & Availability */}
-            <div className="bg-card/90 backdrop-blur-md border border-border/80 rounded-2xl p-6 shadow-xl space-y-4">
-              <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-foreground uppercase tracking-wider">Social Links</h3>
-                <div className="flex gap-2">
+          {/* Direct Channels Card */}
+          <div className="flex flex-col justify-between gap-4 rounded-3xl border border-border bg-card p-7 shadow-sm lg:col-span-6">
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="text-xl font-black uppercase tracking-tight text-foreground">
+                DIRECT CHANNELS
+              </h3>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-foreground">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                OPEN TO ROLES
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="flex items-center justify-between gap-2 rounded-2xl border border-border bg-background px-4 py-3">
+                <div className="min-w-0">
+                  <p className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                    Email
+                  </p>
                   <a
-                    href={CONTACT_INFO.githubUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="p-2.5 rounded-xl bg-background border border-border/80 hover:border-accent hover:bg-accent/10 transition-all duration-200 group"
-                    title="GitHub Profile"
+                    href={`mailto:${CONTACT_INFO.email}`}
+                    className="block truncate text-xs font-semibold text-foreground hover:underline"
                   >
-                    <Github className="w-5 h-5 text-accent group-hover:scale-110 transition-transform" />
-                  </a>
-                  <a
-                    href={CONTACT_INFO.linkedinUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="p-2.5 rounded-xl bg-background border border-border/80 hover:border-accent hover:bg-accent/10 transition-all duration-200 group"
-                    title="LinkedIn Profile"
-                  >
-                    <Linkedin className="w-5 h-5 text-accent group-hover:scale-110 transition-transform" />
+                    {CONTACT_INFO.email}
                   </a>
                 </div>
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  title="Copy email"
+                  aria-label="Copy email address"
+                  className="shrink-0 rounded-full border border-border p-2 text-muted-foreground transition hover:border-foreground hover:text-foreground"
+                >
+                  {copiedEmail ? (
+                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+                  ) : (
+                    <Copy className="h-3.5 w-3.5" />
+                  )}
+                </button>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-accent/10 border border-accent/20 flex items-start gap-3">
-                <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse mt-1 shrink-0" />
-                <p className="text-xs text-foreground leading-relaxed">
-                  <span className="font-semibold text-accent">Open to opportunities</span> – Available for full-time roles, freelance projects, and collaborations. Relocation: Yes
+              <a
+                href={CONTACT_INFO.phoneHref}
+                className="flex items-center gap-3 rounded-2xl border border-border bg-background px-4 py-3 transition hover:border-foreground"
+              >
+                <Phone className="h-4 w-4 shrink-0 text-foreground" />
+                <div>
+                  <p className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                    Phone
+                  </p>
+                  <p className="text-xs font-semibold text-foreground">{CONTACT_INFO.phone}</p>
+                </div>
+              </a>
+
+              <div className="flex items-center gap-3 rounded-2xl border border-border bg-background px-4 py-3 sm:col-span-2">
+                <MapPin className="h-4 w-4 shrink-0 text-foreground" />
+                <p className="text-xs font-medium text-muted-foreground">
+                  <span className="font-bold text-foreground">{CONTACT_INFO.location}</span> •{" "}
+                  {CONTACT_INFO.availabilityBadge}
                 </p>
               </div>
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* Footer */}
-      <footer className="mt-20 pt-10 border-t border-border/60">
-        <div className="container py-6">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
-            <p>© 2026 Mishal Muhammed TM. All rights reserved.</p>
-            <div className="flex gap-6 text-xs">
-              <a href="#" className="hover:text-accent transition-colors">
-                Privacy Policy
-              </a>
-              <a href="#" className="hover:text-accent transition-colors">
-                Terms of Service
-              </a>
-            </div>
+      {/* Carbon-Indigo "LET'S COLLABORATE" Editorial Footer */}
+      <footer
+        id="contact"
+        data-purpose="footer-section"
+        className="w-full bg-[#080B14] pt-20 pb-12 text-white"
+      >
+        <div className="mx-auto flex max-w-[1400px] flex-col items-center px-6 md:px-14">
+          <span className="mb-3 font-mono text-[11px] font-semibold uppercase tracking-[0.24em] text-blue-400">
+            OPEN FOR AI ENGINEERING &amp; FULL-STACK ROLES
+          </span>
+
+          {/* Oversized Cobalt-Silver Callout Headline */}
+          <div className="w-full py-4 text-center md:py-8">
+            <button
+              type="button"
+              onClick={() => setModalOpen(true)}
+              className="footer-metallic-title select-none text-[10.5vw] font-black uppercase leading-none tracking-tight transition-transform duration-300 hover:scale-[1.02] md:text-[6.8rem] lg:text-[8.6rem]"
+            >
+              COLLABORATE
+            </button>
+          </div>
+
+          {/* Action Button Pills */}
+          <div className="mt-8 mb-20 flex flex-wrap items-center justify-center gap-3.5">
+            <a
+              href={CONTACT_INFO.linkedinUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-full border border-slate-700 px-6 py-2.5 text-xs font-medium uppercase tracking-wider text-slate-300 transition hover:border-blue-400 hover:text-white"
+            >
+              LINKEDIN
+            </a>
+            <a
+              href={CONTACT_INFO.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-full border border-slate-700 px-6 py-2.5 text-xs font-medium uppercase tracking-wider text-slate-300 transition hover:border-blue-400 hover:text-white"
+            >
+              GITHUB
+            </a>
+            <a
+              href={`mailto:${CONTACT_INFO.email}`}
+              className="rounded-full border border-slate-700 px-6 py-2.5 text-xs font-medium uppercase tracking-wider text-slate-300 transition hover:border-blue-400 hover:text-white"
+            >
+              EMAIL
+            </a>
+            <a
+              href={CONTACT_INFO.phoneHref}
+              className="rounded-full border border-slate-700 px-6 py-2.5 text-xs font-medium uppercase tracking-wider text-slate-300 transition hover:border-blue-400 hover:text-white"
+            >
+              CALL
+            </a>
+            <button
+              type="button"
+              onClick={() => setModalOpen(true)}
+              className="rounded-full bg-blue-600 px-7 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition hover:scale-105 hover:bg-blue-500"
+            >
+              CONTACT ME
+            </button>
+          </div>
+
+          {/* Bottom Credits Bar */}
+          <div className="flex w-full flex-col items-center justify-between gap-4 border-t border-slate-800/80 pt-8 text-[10px] font-semibold uppercase tracking-widest text-slate-400 md:flex-row">
+            <div>© {new Date().getFullYear()} {PORTFOLIO_OWNER.name}. ALL RIGHTS RESERVED</div>
+            <a href="#hero" className="text-blue-400 transition hover:text-white">
+              BACK TO TOP ↑
+            </a>
           </div>
         </div>
       </footer>
-    </section>
+
+      {/* ECHO Contact Modal */}
+      <div
+        onClick={(e) => {
+          if (e.target === e.currentTarget) setModalOpen(false);
+        }}
+        className={`fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md transition-opacity duration-300 ${
+          modalOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+        }`}
+      >
+        <div
+          className={`w-full max-w-lg rounded-3xl border border-border bg-card p-6 text-card-foreground shadow-2xl transition-transform duration-300 md:p-8 ${
+            modalOpen ? "scale-100" : "scale-95"
+          }`}
+        >
+          <div className="mb-6 flex items-center justify-between border-b border-border pb-4">
+            <div>
+              <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                START A CONVERSATION
+              </span>
+              <h3 className="text-xl font-black uppercase text-foreground">
+                LET&apos;S BUILD SOMETHING
+              </h3>
+            </div>
+            <button
+              type="button"
+              onClick={() => setModalOpen(false)}
+              aria-label="Close contact form"
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-border text-muted-foreground hover:border-foreground hover:text-foreground"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label
+                htmlFor="contact-name"
+                className="mb-1 block text-xs font-bold uppercase tracking-wider text-foreground"
+              >
+                Your Name *
+              </label>
+              <input
+                id="contact-name"
+                name="name"
+                type="text"
+                required
+                placeholder="John Doe"
+                value={formData.name}
+                onChange={handleChange}
+                className="w-full rounded-xl border border-input bg-background px-4 py-2.5 text-sm text-foreground focus:border-foreground focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="contact-email"
+                className="mb-1 block text-xs font-bold uppercase tracking-wider text-foreground"
+              >
+                Email Address *
+              </label>
+              <input
+                id="contact-email"
+                name="email"
+                type="email"
+                required
+                placeholder="john@company.com"
+                value={formData.email}
+                onChange={handleChange}
+                className="w-full rounded-xl border border-input bg-background px-4 py-2.5 text-sm text-foreground focus:border-foreground focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="contact-subject"
+                className="mb-1 block text-xs font-bold uppercase tracking-wider text-foreground"
+              >
+                Subject
+              </label>
+              <input
+                id="contact-subject"
+                name="subject"
+                type="text"
+                placeholder="AI Project Collaboration / Job Opportunity"
+                value={formData.subject}
+                onChange={handleChange}
+                className="w-full rounded-xl border border-input bg-background px-4 py-2.5 text-sm text-foreground focus:border-foreground focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="contact-message"
+                className="mb-1 block text-xs font-bold uppercase tracking-wider text-foreground"
+              >
+                Message *
+              </label>
+              <textarea
+                id="contact-message"
+                name="message"
+                rows={3}
+                required
+                placeholder="Tell me about your project, goals, or role..."
+                value={formData.message}
+                onChange={handleChange}
+                className="w-full rounded-xl border border-input bg-background px-4 py-2 text-sm text-foreground focus:border-foreground focus:outline-none"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-foreground py-3 text-xs font-bold uppercase tracking-widest text-background transition hover:opacity-85 disabled:opacity-60"
+            >
+              <Send className="h-3.5 w-3.5" />
+              <span>{isSubmitting ? "OPENING MAIL APP..." : "SEND MESSAGE"}</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </>
   );
 }

@@ -278,7 +278,9 @@ function readLiveDomSections(): Array<{ id: string; text: string }> {
   }
 
   const sections = Array.from(
-    document.querySelectorAll("main section[id], #education, #certifications, #resume-cv"),
+    document.querySelectorAll(
+      "#hero, section[id], footer[id], #education, #certifications, #resume-cv",
+    ),
   );
   const seen = new Set<string>();
   const snapshots: Array<{ id: string; text: string }> = [];

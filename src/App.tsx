@@ -27,8 +27,8 @@ function App() {
   return (
     <ErrorBoundary>
       <ThemeProvider
-        defaultTheme="dark"
-        storageKey="portfolio-theme-v2"
+        defaultTheme="light"
+        storageKey="portfolio-theme-echo-v1"
       >
         <TooltipProvider>
           <Toaster />
